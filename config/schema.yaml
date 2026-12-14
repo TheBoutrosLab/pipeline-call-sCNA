@@ -91,6 +91,11 @@ min_map_qual:
   type: 'Integer'
   required: true
   help: 'Minimum mapping quality required for a read to be counted when allele counting'
+save_battenberg_intermediate_files:
+  type: 'Bool'
+  required: true
+  default: true
+  help: 'Publish Battenberg intermediate files, independently of `save_intermediate_files`'
 dbSNP_file:
   type: 'Path'
   mode: 'r'
