@@ -139,6 +139,15 @@ The complete example is in [config/template.config](config/template.config), and
 | `min_normal_depth` | integer | yes | Minimum matched-normal depth for a SNP. Default: `10`. |
 | `min_base_qual` | integer | yes | Minimum base quality for allele counting. Default: `20`. |
 | `min_map_qual` | integer | yes | Minimum mapping quality for allele counting. Default: `35`. |
+| `save_battenberg_intermediate_files` | boolean | yes | Publish Battenberg's `intermediate/` directory. Independent of `save_intermediate_files`. Default: `true`. |
+
+Battenberg intermediate files are published by default. To skip them, set `save_battenberg_intermediate_files = false`; `save_intermediate_files` has no effect on them.
+
+```groovy
+params {
+    save_battenberg_intermediate_files = false
+}
+```
 
 ### CNV_FACETS configuration
 
@@ -218,7 +227,8 @@ Results are written below:
 │   └── output/
 ├── Battenberg-<version>/
 │   ├── output/
-│   └── QC/
+│   ├── QC/
+│   └── intermediate/    # omitted when save_battenberg_intermediate_files = false
 ├── validation/
 └── log-call-sCNA-<version>-<timestamp>/
 ```
@@ -235,15 +245,22 @@ Results are written below:
 
 ### Battenberg outputs
 
-| Output | Description |
-|:-------|:------------|
-| `*_subclones.txt` | Clonal and subclonal copy-number profile. |
-| `*_rho_and_psi.txt` | Purity and ploidy estimates. |
-| `*_refit_suggestion.txt` | Battenberg's default refit suggestion. |
-| `*_custom_refit_suggestion.txt` | Optional refit suggestion constrained by the configured ranges. |
-| `*.tab` | Tumour and normal BAF/log R data. |
-| `*.png` | Battenberg diagnostic and copy-number plots. |
-| `*.sha512` | SHA-512 checksum for the primary subclones file. |
+Published names start with `Battenberg-<version>_<dataset_id>_<tumour_id>`, shown as `P` below. Underscores in the rest of Battenberg's filename become hyphens.
+
+| Directory | Output | Description |
+|:----------|:-------|:------------|
+| `output/` | `P_subclones.txt` | Clonal and subclonal copy-number profile. |
+| `output/` | `P_subclones.txt.sha512` | SHA-512 checksum for the subclones file. |
+| `output/` | `P_rho-and-psi.txt`, `P_cellularity-ploidy.txt` | Purity and ploidy estimates. |
+| `output/` | `P_refit-suggestion.txt` | Battenberg's default refit suggestion. |
+| `output/` | `P_custom-refit-suggestion.txt` | Optional refit suggestion constrained by the configured ranges. |
+| `output/` | `P_BattenbergProfile-*.png`, `P_subclones-chr*.png` | Genome-wide and per-chromosome copy-number profiles. |
+| `output/` | `P_distance.png`, `P_second-distance.png` | Purity/ploidy solution plots. |
+| `QC/` | `P_<tumour_id>.tumour.png`, `P_<tumour_id>.germline.png`, `P_coverage.png`, `P_alleleratio.png`, `P_totalcn-chrom-plot.png` | Battenberg diagnostic plots. |
+| `intermediate/` | `P_*.tab` | Tumour and normal BAF, log R and allele-count data. |
+| `intermediate/` | Remaining `P_*.txt` and `P_*.png` | Allele frequencies, imputation, phasing, segmentation and intermediate-fit data and plots for investigation or refitting. |
+
+Files in `output/` and `QC/` are always published. `intermediate/` is published unless `save_battenberg_intermediate_files = false`.
 
 See the [Battenberg output documentation](https://github.com/Wedge-lab/battenberg#description-of-the-output) for details.
 
