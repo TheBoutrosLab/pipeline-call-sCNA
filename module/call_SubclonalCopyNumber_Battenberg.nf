@@ -9,6 +9,7 @@ Docker Images:
 """
 
 include { generate_standard_filename; sanitize_string } from '../external/pipeline-Nextflow-module/modules/common/generate_standardized_filename/main.nf'
+include { battenberg_output_dir } from './battenberg_output_dir'
 
 /**
 * Call somatic subclonal copy-number variants with Battenberg.
@@ -18,13 +19,19 @@ process call_SubclonalCopyNumber_Battenberg {
 
     tag "${tumor_id}-${normal_id}"
 
-    publishDir "${META.workflow_output_dir}/output",
+    publishDir "${META.workflow_output_dir}",
         pattern: "*.{txt,tab,png}",
         mode: "copy",
         saveAs: {
-            !(file(it).getName().endsWith("${output_filename}_subclones.txt")) ? \
-                "${output_filename}_${sanitize_string(file(it).getName().replace("${tumor_id}_", ""))}" : \
+            def basename = file(it).getName()
+            def output_dir = battenberg_output_dir(basename, params.save_battenberg_intermediate_files)
+            if (output_dir == null) {
+                return null
+            }
+            def published_name = !(basename.endsWith("${output_filename}_subclones.txt")) ? \
+                "${output_filename}_${sanitize_string(basename.replace("${tumor_id}_", ""))}" : \
                     "${output_filename}_subclones.txt"
+            return "${output_dir}/${published_name}"
         },
         failOnError: false
 
