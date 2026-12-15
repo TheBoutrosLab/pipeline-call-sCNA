@@ -11,6 +11,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ### Changed
 
 - Split Battenberg outputs into `output/`, `QC/` and `intermediate/`, with `save_battenberg_intermediate_files` to skip the last
+- Compress retained Battenberg intermediate text files with gzip level 9
 
 ## [3.1.1] - 2026-12-04
 

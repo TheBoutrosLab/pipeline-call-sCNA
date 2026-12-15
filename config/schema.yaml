@@ -95,7 +95,7 @@ save_battenberg_intermediate_files:
   type: 'Bool'
   required: true
   default: true
-  help: 'Publish Battenberg intermediate files, independently of `save_intermediate_files`'
+  help: 'Publish Battenberg intermediate files, with text files compressed by gzip, independently of `save_intermediate_files`'
 dbSNP_file:
   type: 'Path'
   mode: 'r'
