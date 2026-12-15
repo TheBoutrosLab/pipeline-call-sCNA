@@ -8,8 +8,8 @@ Docker Images:
 - docker_image_battenberg: ${params.docker_image_battenberg}
 """
 
-include { generate_standard_filename; sanitize_string } from '../external/pipeline-Nextflow-module/modules/common/generate_standardized_filename/main.nf'
-include { battenberg_output_dir } from './battenberg_output_dir'
+include { generate_standard_filename } from '../external/pipeline-Nextflow-module/modules/common/generate_standardized_filename/main.nf'
+include { battenberg_output_dir; battenberg_published_name; is_battenberg_gzip_input } from './battenberg_output_dir'
 
 /**
 * Call somatic subclonal copy-number variants with Battenberg.
@@ -25,13 +25,10 @@ process call_SubclonalCopyNumber_Battenberg {
         saveAs: {
             def basename = file(it).getName()
             def output_dir = battenberg_output_dir(basename, params.save_battenberg_intermediate_files)
-            if (output_dir == null) {
+            if (output_dir == null || is_battenberg_gzip_input(basename, output_dir)) {
                 return null
             }
-            def published_name = !(basename.endsWith("${output_filename}_subclones.txt")) ? \
-                "${output_filename}_${sanitize_string(basename.replace("${tumor_id}_", ""))}" : \
-                    "${output_filename}_subclones.txt"
-            return "${output_dir}/${published_name}"
+            return "${output_dir}/${battenberg_published_name(basename, tumor_id, output_filename)}"
         },
         failOnError: false
 
