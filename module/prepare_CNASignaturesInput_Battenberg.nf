@@ -18,7 +18,7 @@ process prepare_CNASignaturesInput_Battenberg {
 
     tag "${tumor_id}"
 
-    publishDir "${META.workflow_output_dir}/QC",
+    publishDir "${META.workflow_output_dir}/QC/${task.process.split(':')[-1]}",
         pattern: "*seg_input.txt",
         mode: "copy",
         saveAs: {

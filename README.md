@@ -139,6 +139,15 @@ The complete example is in [config/template.config](config/template.config), and
 | `min_normal_depth` | integer | yes | Minimum matched-normal depth for a SNP. Default: `10`. |
 | `min_base_qual` | integer | yes | Minimum base quality for allele counting. Default: `20`. |
 | `min_map_qual` | integer | yes | Minimum mapping quality for allele counting. Default: `35`. |
+| `save_battenberg_intermediate_files` | boolean | yes | Publish Battenberg's `intermediate/` directory. Independent of `save_intermediate_files`. Default: `true`. |
+
+Battenberg intermediate files are published by default. To skip them, set `save_battenberg_intermediate_files = false`; `save_intermediate_files` has no effect on them.
+
+```groovy
+params {
+    save_battenberg_intermediate_files = false
+}
+```
 
 ### CNV_FACETS configuration
 
@@ -218,7 +227,13 @@ Results are written below:
 │   └── output/
 ├── Battenberg-<version>/
 │   ├── output/
-│   └── QC/
+│   ├── QC/
+│   │   ├── call_SubclonalCopyNumber_Battenberg/
+│   │   ├── plot_BAFLogR_BPG/
+│   │   ├── prepare_CNASignaturesInput_Battenberg/
+│   │   └── extract_CNASignatures_SigProfilerExtractor/
+│   └── intermediate/    # omitted when save_battenberg_intermediate_files = false
+│       └── call_SubclonalCopyNumber_Battenberg/
 ├── validation/
 └── log-call-sCNA-<version>-<timestamp>/
 ```
@@ -235,29 +250,36 @@ Results are written below:
 
 ### Battenberg outputs
 
-| Output | Description |
-|:-------|:------------|
-| `*_subclones.txt` | Clonal and subclonal copy-number profile. |
-| `*_rho_and_psi.txt` | Purity and ploidy estimates. |
-| `*_refit_suggestion.txt` | Battenberg's default refit suggestion. |
-| `*_custom_refit_suggestion.txt` | Optional refit suggestion constrained by the configured ranges. |
-| `*.tab` | Tumour and normal BAF/log R data. |
-| `*.png` | Battenberg diagnostic and copy-number plots. |
-| `*.sha512` | SHA-512 checksum for the primary subclones file. |
+Published names start with `Battenberg-<version>_<dataset_id>_<tumour_id>`, shown as `P` below. Underscores in the rest of Battenberg's filename become hyphens. Files under `QC/` and `intermediate/` are grouped in a directory named after the process that published them.
+
+| Directory | Output | Description |
+|:----------|:-------|:------------|
+| `output/` | `P_subclones.txt` | Clonal and subclonal copy-number profile. |
+| `output/` | `P_subclones.txt.sha512` | SHA-512 checksum for the subclones file. |
+| `output/` | `P_rho-and-psi.txt`, `P_cellularity-ploidy.txt` | Purity and ploidy estimates. |
+| `output/` | `P_refit-suggestion.txt` | Battenberg's default refit suggestion. |
+| `output/` | `P_custom-refit-suggestion.txt` | Optional refit suggestion constrained by the configured ranges. |
+| `output/` | `P_BattenbergProfile-*.png`, `P_subclones-chr*.png` | Genome-wide and per-chromosome copy-number profiles. |
+| `output/` | `P_distance.png`, `P_second-distance.png` | Purity/ploidy solution plots. |
+| `QC/call_SubclonalCopyNumber_Battenberg/` | `P_<tumour_id>.tumour.png`, `P_<tumour_id>.germline.png`, `P_coverage.png`, `P_alleleratio.png`, `P_totalcn-chrom-plot.png` | Battenberg diagnostic plots. |
+| `intermediate/call_SubclonalCopyNumber_Battenberg/` | `P_*.tab` | Tumour and normal BAF, log R and allele-count data. |
+| `intermediate/call_SubclonalCopyNumber_Battenberg/` | Remaining `P_*.txt` and `P_*.png` | Allele frequencies, imputation, phasing, segmentation and intermediate-fit data and plots for investigation or refitting. |
+
+Files in `output/` and `QC/` are always published. `intermediate/` is published unless `save_battenberg_intermediate_files = false`.
 
 See the [Battenberg output documentation](https://github.com/Wedge-lab/battenberg#description-of-the-output) for details.
 
 ### QC and CNA-signature outputs
 
-| Output | Description |
-|:-------|:------------|
-| `*BAF*.png`, `*LogR*.png` | Per-chromosome and genome-wide BAF/log R plots. |
-| `*seg_input.txt` | Battenberg segmentation input prepared for SigProfilerExtractor. |
-| `*BATTENBERG.CNV48.matrix.tsv` | CNV48 count matrix. |
-| `*CNV48/` | SigProfilerExtractor CNA-signature results. |
-| `*CosmicTemplates/` | COSMIC reference templates used during decomposition. |
-| `*JOB_METADATA.txt` | SigProfilerExtractor run metadata. |
-| `*Seeds.txt` | Random seeds used by SigProfilerExtractor. |
+| Directory under `QC/` | Output | Description |
+|:----------------------|:-------|:------------|
+| `plot_BAFLogR_BPG/` | `*BAF*.png`, `*LogR*.png` | Per-chromosome and genome-wide BAF/log R plots. |
+| `prepare_CNASignaturesInput_Battenberg/` | `*seg_input.txt` | Battenberg segmentation input prepared for SigProfilerExtractor. |
+| `extract_CNASignatures_SigProfilerExtractor/` | `*BATTENBERG.CNV48.matrix.tsv` | CNV48 count matrix. |
+| `extract_CNASignatures_SigProfilerExtractor/` | `*CNV48/` | SigProfilerExtractor CNA-signature results. |
+| `extract_CNASignatures_SigProfilerExtractor/` | `*CosmicTemplates/` | COSMIC reference templates used during decomposition. |
+| `extract_CNASignatures_SigProfilerExtractor/` | `*JOB_METADATA.txt` | SigProfilerExtractor run metadata. |
+| `extract_CNASignatures_SigProfilerExtractor/` | `*Seeds.txt` | Random seeds used by SigProfilerExtractor. |
 
 Pipeline validation, process logs, parameters, Nextflow trace, timeline, and execution report are stored in the validation and timestamped log directories.
 

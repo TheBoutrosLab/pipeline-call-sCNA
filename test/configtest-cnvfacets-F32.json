@@ -234,6 +234,7 @@
         },
         "{id=52345245, path=/hot/data/unregistered/SMC-HET/tumours/A-mini/bams/0/output/S2.T-0.bam, sample_type=tumor}"
       ],
+      "save_battenberg_intermediate_files": true,
       "save_intermediate_files": false,
       "seeds": "random",
       "sigprofilerextractor_version": "1.2.1",

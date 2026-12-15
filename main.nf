@@ -35,6 +35,7 @@ Current Configuration:
 
     - options:
         save_intermediate_files: ${params.save_intermediate_files}
+        save_battenberg_intermediate_files: ${params.save_battenberg_intermediate_files}
 
     Tools Used:
         tool Battenberg: ${params.docker_image_battenberg}

@@ -8,6 +8,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Changed
+
+- Split Battenberg outputs into `output/`, per-process `QC/` and `intermediate/` directories, with `save_battenberg_intermediate_files` to skip the last
+
 ## [3.1.1] - 2026-12-04
 
 ### Changed
