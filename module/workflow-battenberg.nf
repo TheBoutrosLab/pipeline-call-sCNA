@@ -1,4 +1,6 @@
 include { call_SubclonalCopyNumber_Battenberg } from "./call_SubclonalCopyNumber_Battenberg"
+include { compress_intermediates_Battenberg } from "./compress_intermediates_Battenberg"
+include { battenberg_output_dir; is_battenberg_gzip_input } from "./battenberg_output_dir"
 include { suggest_refit_Battenberg } from "./suggest_refit_Battenberg"
 include { workflow_plot_BAFLogR } from "./workflow-plot-BPG"
 include { prepare_CNASignaturesInput_Battenberg } from "./prepare_CNASignaturesInput_Battenberg"
@@ -21,6 +23,27 @@ workflow workflow_battenberg {
         battenberg_sex,
         paired_input_channel
     )
+
+    if (params.save_battenberg_intermediate_files) {
+        // A tumour ID of `sample` makes `sample*.txt` match sample_g.txt too,
+        // so take that file from its own channel only.
+        call_SubclonalCopyNumber_Battenberg.out.tumor_text_files
+            .flatten()
+            .filter { table -> table.name != 'sample_g.txt' }
+            .mix(
+                call_SubclonalCopyNumber_Battenberg.out.sample_g,
+                call_SubclonalCopyNumber_Battenberg.out.tumor_normal_baf_logr_files.flatten()
+            )
+            .filter { table -> is_battenberg_gzip_input(table.name, battenberg_output_dir(table.name, true)) }
+            .toSortedList()
+            .set { battenberg_gzip_inputs }
+
+        compress_intermediates_Battenberg(
+            META,
+            params.sample,
+            battenberg_gzip_inputs
+        )
+    }
 
     input_ch_script = Channel.fromPath("${projectDir}/script", checkIfExists: true)
     input_ch_reference_dict = Channel.fromPath(params.reference_dict, checkIfExists: true)

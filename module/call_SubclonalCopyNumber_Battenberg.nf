@@ -44,10 +44,10 @@ process call_SubclonalCopyNumber_Battenberg {
     output:
         path "${output_filename}_subclones.txt", emit: subclones_cna
         path "${tumor_id}_refit_suggestion.txt", emit: default_refit_suggestion
-        path "${tumor_id}*.txt"
+        path "${tumor_id}*.txt", emit: tumor_text_files
         path "${tumor_id}*.png"
         path "${tumor_id}*.tab", emit: tumor_normal_baf_logr_files
-        path "sample_g.txt"
+        path "sample_g.txt", emit: sample_g
 
     script:
     output_filename = generate_standard_filename(
