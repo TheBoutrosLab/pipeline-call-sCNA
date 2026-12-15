@@ -94,7 +94,7 @@
           "cpus": "1",
           "memory": "12 GB"
         },
-        "run_validate_PipeVal|generate_sha512_cnv_facets|generate_sha512_Battenberg": {
+        "run_validate_PipeVal|generate_sha512_cnv_facets|generate_sha512_Battenberg|compress_intermediates_Battenberg": {
           "cpus": "1",
           "memory": "1 GB"
         },
@@ -373,7 +373,7 @@
           "closure": "retry_updater(12 GB, add, 6 GB, $task.attempt, memory)"
         }
       },
-      "withName:run_validate_PipeVal|generate_sha512_cnv_facets|generate_sha512_Battenberg": {
+      "withName:run_validate_PipeVal|generate_sha512_cnv_facets|generate_sha512_Battenberg|compress_intermediates_Battenberg": {
         "cpus": "1",
         "memory": "1 GB"
       },

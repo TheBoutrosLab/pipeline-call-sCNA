@@ -8,8 +8,8 @@ Docker Images:
 - docker_image_battenberg: ${params.docker_image_battenberg}
 """
 
-include { generate_standard_filename; sanitize_string } from '../external/pipeline-Nextflow-module/modules/common/generate_standardized_filename/main.nf'
-include { battenberg_output_dir } from './battenberg_output_dir'
+include { generate_standard_filename } from '../external/pipeline-Nextflow-module/modules/common/generate_standardized_filename/main.nf'
+include { battenberg_output_dir; battenberg_published_name; is_battenberg_gzip_input } from './battenberg_output_dir'
 
 /**
 * Call somatic subclonal copy-number variants with Battenberg.
@@ -25,12 +25,10 @@ process call_SubclonalCopyNumber_Battenberg {
         saveAs: {
             def basename = file(it).getName()
             def output_dir = battenberg_output_dir(basename, params.save_battenberg_intermediate_files)
-            if (output_dir == null) {
+            if (output_dir == null || is_battenberg_gzip_input(basename, output_dir)) {
                 return null
             }
-            def published_name = !(basename.endsWith("${output_filename}_subclones.txt")) ? \
-                "${output_filename}_${sanitize_string(basename.replace("${tumor_id}_", ""))}" : \
-                    "${output_filename}_subclones.txt"
+            def published_name = battenberg_published_name(basename, tumor_id, output_filename)
             if (output_dir == 'output') {
                 return "${output_dir}/${published_name}"
             }
@@ -50,10 +48,10 @@ process call_SubclonalCopyNumber_Battenberg {
     output:
         path "${output_filename}_subclones.txt", emit: subclones_cna
         path "${tumor_id}_refit_suggestion.txt", emit: default_refit_suggestion
-        path "${tumor_id}*.txt"
+        path "${tumor_id}*.txt", emit: tumor_text_files
         path "${tumor_id}*.png"
         path "${tumor_id}*.tab", emit: tumor_normal_baf_logr_files
-        path "sample_g.txt"
+        path "sample_g.txt", emit: sample_g
 
     script:
     output_filename = generate_standard_filename(

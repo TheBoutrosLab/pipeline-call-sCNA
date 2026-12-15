@@ -139,7 +139,7 @@ The complete example is in [config/template.config](config/template.config), and
 | `min_normal_depth` | integer | yes | Minimum matched-normal depth for a SNP. Default: `10`. |
 | `min_base_qual` | integer | yes | Minimum base quality for allele counting. Default: `20`. |
 | `min_map_qual` | integer | yes | Minimum mapping quality for allele counting. Default: `35`. |
-| `save_battenberg_intermediate_files` | boolean | yes | Publish Battenberg's `intermediate/` directory. Independent of `save_intermediate_files`. Default: `true`. |
+| `save_battenberg_intermediate_files` | boolean | yes | Publish Battenberg's `intermediate/` directory, with `.txt` and `.tab` files compressed as `.txt.gz` and `.tab.gz`. Independent of `save_intermediate_files`. Default: `true`. |
 
 Battenberg intermediate files are published by default. To skip them, set `save_battenberg_intermediate_files = false`; `save_intermediate_files` has no effect on them.
 
@@ -233,7 +233,8 @@ Results are written below:
 │   │   ├── prepare_CNASignaturesInput_Battenberg/
 │   │   └── extract_CNASignatures_SigProfilerExtractor/
 │   └── intermediate/    # omitted when save_battenberg_intermediate_files = false
-│       └── call_SubclonalCopyNumber_Battenberg/
+│       ├── call_SubclonalCopyNumber_Battenberg/
+│       └── compress_intermediates_Battenberg/
 ├── validation/
 └── log-call-sCNA-<version>-<timestamp>/
 ```
@@ -262,10 +263,20 @@ Published names start with `Battenberg-<version>_<dataset_id>_<tumour_id>`, show
 | `output/` | `P_BattenbergProfile-*.png`, `P_subclones-chr*.png` | Genome-wide and per-chromosome copy-number profiles. |
 | `output/` | `P_distance.png`, `P_second-distance.png` | Purity/ploidy solution plots. |
 | `QC/call_SubclonalCopyNumber_Battenberg/` | `P_<tumour_id>.tumour.png`, `P_<tumour_id>.germline.png`, `P_coverage.png`, `P_alleleratio.png`, `P_totalcn-chrom-plot.png` | Battenberg diagnostic plots. |
-| `intermediate/call_SubclonalCopyNumber_Battenberg/` | `P_*.tab` | Tumour and normal BAF, log R and allele-count data. |
-| `intermediate/call_SubclonalCopyNumber_Battenberg/` | Remaining `P_*.txt` and `P_*.png` | Allele frequencies, imputation, phasing, segmentation and intermediate-fit data and plots for investigation or refitting. |
+| `intermediate/compress_intermediates_Battenberg/` | `P_*.tab.gz` | Tumour and normal BAF, log R and allele-count data. |
+| `intermediate/compress_intermediates_Battenberg/` | `P_*.txt.gz` | Allele frequencies, imputation, phasing, segmentation and intermediate-fit data for investigation or refitting. |
+| `intermediate/call_SubclonalCopyNumber_Battenberg/` | Remaining `P_*.png` | Phasing, segmentation and intermediate-fit plots. |
 
 Files in `output/` and `QC/` are always published. `intermediate/` is published unless `save_battenberg_intermediate_files = false`.
+
+Text files under `intermediate/` are compressed with gzip level 9. PNGs are published unchanged. For refitting tools that need plain files, decompress the tables into a separate directory:
+
+```bash
+mkdir refit
+for table in intermediate/compress_intermediates_Battenberg/*.gz; do
+    gzip -dc -- "$table" > "refit/$(basename "${table%.gz}")"
+done
+```
 
 See the [Battenberg output documentation](https://github.com/Wedge-lab/battenberg#description-of-the-output) for details.
 
