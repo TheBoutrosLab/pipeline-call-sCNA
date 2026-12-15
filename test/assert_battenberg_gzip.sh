@@ -10,9 +10,9 @@ output_root="$(mktemp -d)"
 nextflow run test/assert_battenberg_gzip.nf --output_root "$output_root"
 
 diff <(find "$output_root" -type f -printf '%P\n' | LC_ALL=C sort) - <<'EXPECTED'
-intermediate/Battenberg-test_D_T_T.BAFsegmented.txt.gz
-intermediate/Battenberg-test_D_T_mutantBAF.tab.gz
-intermediate/Battenberg-test_D_T_sample-g.txt.gz
+intermediate/compress_intermediates_Battenberg/Battenberg-test_D_T_T.BAFsegmented.txt.gz
+intermediate/compress_intermediates_Battenberg/Battenberg-test_D_T_mutantBAF.tab.gz
+intermediate/compress_intermediates_Battenberg/Battenberg-test_D_T_sample-g.txt.gz
 EXPECTED
 
 echo "Published paths under ${output_root} match"

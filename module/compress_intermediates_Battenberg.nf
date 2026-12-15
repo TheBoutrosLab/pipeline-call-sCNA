@@ -19,7 +19,7 @@ process compress_intermediates_Battenberg {
 
     tag "${tumor_id}"
 
-    publishDir "${META.workflow_output_dir}/intermediate",
+    publishDir "${META.workflow_output_dir}/intermediate/${task.process.split(':')[-1]}",
         pattern: "*.{txt,tab}.gz",
         mode: "copy",
         saveAs: {
