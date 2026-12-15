@@ -28,7 +28,11 @@ process call_SubclonalCopyNumber_Battenberg {
             if (output_dir == null || is_battenberg_gzip_input(basename, output_dir)) {
                 return null
             }
-            return "${output_dir}/${battenberg_published_name(basename, tumor_id, output_filename)}"
+            def published_name = battenberg_published_name(basename, tumor_id, output_filename)
+            if (output_dir == 'output') {
+                return "${output_dir}/${published_name}"
+            }
+            return "${output_dir}/${task.process.split(':')[-1]}/${published_name}"
         },
         failOnError: false
 

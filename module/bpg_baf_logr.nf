@@ -18,7 +18,7 @@ process plot_BAFLogR_BPG {
 
     tag "${sample_id}-${per_chrom_mode}"
 
-    publishDir "${META.workflow_output_dir}/QC",
+    publishDir "${META.workflow_output_dir}/QC/${task.process.split(':')[-1]}",
         pattern: "*.png",
         mode: "copy",
         saveAs: {

@@ -228,7 +228,12 @@ Results are written below:
 ├── Battenberg-<version>/
 │   ├── output/
 │   ├── QC/
+│   │   ├── call_SubclonalCopyNumber_Battenberg/
+│   │   ├── plot_BAFLogR_BPG/
+│   │   ├── prepare_CNASignaturesInput_Battenberg/
+│   │   └── extract_CNASignatures_SigProfilerExtractor/
 │   └── intermediate/    # omitted when save_battenberg_intermediate_files = false
+│       └── call_SubclonalCopyNumber_Battenberg/
 ├── validation/
 └── log-call-sCNA-<version>-<timestamp>/
 ```
@@ -245,7 +250,7 @@ Results are written below:
 
 ### Battenberg outputs
 
-Published names start with `Battenberg-<version>_<dataset_id>_<tumour_id>`, shown as `P` below. Underscores in the rest of Battenberg's filename become hyphens.
+Published names start with `Battenberg-<version>_<dataset_id>_<tumour_id>`, shown as `P` below. Underscores in the rest of Battenberg's filename become hyphens. Files under `QC/` and `intermediate/` are grouped in a directory named after the process that published them.
 
 | Directory | Output | Description |
 |:----------|:-------|:------------|
@@ -256,9 +261,9 @@ Published names start with `Battenberg-<version>_<dataset_id>_<tumour_id>`, show
 | `output/` | `P_custom-refit-suggestion.txt` | Optional refit suggestion constrained by the configured ranges. |
 | `output/` | `P_BattenbergProfile-*.png`, `P_subclones-chr*.png` | Genome-wide and per-chromosome copy-number profiles. |
 | `output/` | `P_distance.png`, `P_second-distance.png` | Purity/ploidy solution plots. |
-| `QC/` | `P_<tumour_id>.tumour.png`, `P_<tumour_id>.germline.png`, `P_coverage.png`, `P_alleleratio.png`, `P_totalcn-chrom-plot.png` | Battenberg diagnostic plots. |
-| `intermediate/` | `P_*.tab.gz` | Tumour and normal BAF, log R and allele-count data. |
-| `intermediate/` | Remaining `P_*.txt.gz` and `P_*.png` | Allele frequencies, imputation, phasing, segmentation and intermediate-fit data and plots for investigation or refitting. |
+| `QC/call_SubclonalCopyNumber_Battenberg/` | `P_<tumour_id>.tumour.png`, `P_<tumour_id>.germline.png`, `P_coverage.png`, `P_alleleratio.png`, `P_totalcn-chrom-plot.png` | Battenberg diagnostic plots. |
+| `intermediate/call_SubclonalCopyNumber_Battenberg/` | `P_*.tab` | Tumour and normal BAF, log R and allele-count data. |
+| `intermediate/call_SubclonalCopyNumber_Battenberg/` | Remaining `P_*.txt` and `P_*.png` | Allele frequencies, imputation, phasing, segmentation and intermediate-fit data and plots for investigation or refitting. |
 
 Files in `output/` and `QC/` are always published. `intermediate/` is published unless `save_battenberg_intermediate_files = false`.
 
@@ -275,15 +280,15 @@ See the [Battenberg output documentation](https://github.com/Wedge-lab/battenber
 
 ### QC and CNA-signature outputs
 
-| Output | Description |
-|:-------|:------------|
-| `*BAF*.png`, `*LogR*.png` | Per-chromosome and genome-wide BAF/log R plots. |
-| `*seg_input.txt` | Battenberg segmentation input prepared for SigProfilerExtractor. |
-| `*BATTENBERG.CNV48.matrix.tsv` | CNV48 count matrix. |
-| `*CNV48/` | SigProfilerExtractor CNA-signature results. |
-| `*CosmicTemplates/` | COSMIC reference templates used during decomposition. |
-| `*JOB_METADATA.txt` | SigProfilerExtractor run metadata. |
-| `*Seeds.txt` | Random seeds used by SigProfilerExtractor. |
+| Directory under `QC/` | Output | Description |
+|:----------------------|:-------|:------------|
+| `plot_BAFLogR_BPG/` | `*BAF*.png`, `*LogR*.png` | Per-chromosome and genome-wide BAF/log R plots. |
+| `prepare_CNASignaturesInput_Battenberg/` | `*seg_input.txt` | Battenberg segmentation input prepared for SigProfilerExtractor. |
+| `extract_CNASignatures_SigProfilerExtractor/` | `*BATTENBERG.CNV48.matrix.tsv` | CNV48 count matrix. |
+| `extract_CNASignatures_SigProfilerExtractor/` | `*CNV48/` | SigProfilerExtractor CNA-signature results. |
+| `extract_CNASignatures_SigProfilerExtractor/` | `*CosmicTemplates/` | COSMIC reference templates used during decomposition. |
+| `extract_CNASignatures_SigProfilerExtractor/` | `*JOB_METADATA.txt` | SigProfilerExtractor run metadata. |
+| `extract_CNASignatures_SigProfilerExtractor/` | `*Seeds.txt` | Random seeds used by SigProfilerExtractor. |
 
 Pipeline validation, process logs, parameters, Nextflow trace, timeline, and execution report are stored in the validation and timestamped log directories.
 
