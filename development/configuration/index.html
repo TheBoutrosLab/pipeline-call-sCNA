@@ -118,7 +118,7 @@
     <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
       <li class="breadcrumb-item active">Configuration</li>
     <li class="wy-breadcrumbs-aside">
-          <a href="https://github.com/TheBoutrosLab/pipeline-call-sCNA/blob/707f7b592908d29e77d2b441e8883c691678a7a5/README.md" class="icon icon-github"> Edit on GitHub</a>
+          <a href="https://github.com/TheBoutrosLab/pipeline-call-sCNA/blob/8ec6c3b9fdcb783566c1c64e63304aa28d64dd3a/README.md" class="icon icon-github"> Edit on GitHub</a>
     </li>
   </ul>
   <hr/>
@@ -127,7 +127,7 @@
             <div class="section" itemprop="articleBody">
               
                 <h2 id="configuration">Configuration</h2>
-<p>The complete example is in <a href="https://github.com/TheBoutrosLab/pipeline-call-sCNA/blob/707f7b592908d29e77d2b441e8883c691678a7a5/config/template.config">config/template.config</a>, and validation rules are defined in <a href="https://github.com/TheBoutrosLab/pipeline-call-sCNA/blob/707f7b592908d29e77d2b441e8883c691678a7a5/config/schema.yaml">config/schema.yaml</a>.</p>
+<p>The complete example is in <a href="https://github.com/TheBoutrosLab/pipeline-call-sCNA/blob/8ec6c3b9fdcb783566c1c64e63304aa28d64dd3a/config/template.config">config/template.config</a>, and validation rules are defined in <a href="https://github.com/TheBoutrosLab/pipeline-call-sCNA/blob/8ec6c3b9fdcb783566c1c64e63304aa28d64dd3a/config/schema.yaml">config/schema.yaml</a>.</p>
 <h3 id="general-configuration">General configuration</h3>
 <table>
 <thead>
@@ -288,7 +288,7 @@
 <td style="text-align: left;"><code>save_battenberg_intermediate_files</code></td>
 <td style="text-align: left;">boolean</td>
 <td style="text-align: left;">yes</td>
-<td style="text-align: left;">Publish Battenberg's <code>intermediate/</code> directory. Independent of <code>save_intermediate_files</code>. Default: <code>true</code>.</td>
+<td style="text-align: left;">Publish Battenberg's <code>intermediate/</code> directory, with <code>.txt</code> and <code>.tab</code> files compressed as <code>.txt.gz</code> and <code>.tab.gz</code>. Independent of <code>save_intermediate_files</code>. Default: <code>true</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -547,7 +547,7 @@
 </tbody>
 </table>
 <h3 id="resource-overrides">Resource overrides</h3>
-<p>Default process resources are defined in <a href="https://github.com/TheBoutrosLab/pipeline-call-sCNA/blob/707f7b592908d29e77d2b441e8883c691678a7a5/config/resources.json">config/resources.json</a>. Use <code>base_resource_update</code> to multiply the memory or CPU allocation for selected processes:</p>
+<p>Default process resources are defined in <a href="https://github.com/TheBoutrosLab/pipeline-call-sCNA/blob/8ec6c3b9fdcb783566c1c64e63304aa28d64dd3a/config/resources.json">config/resources.json</a>. Use <code>base_resource_update</code> to multiply the memory or CPU allocation for selected processes:</p>
 <pre><code class="language-nextflow">base_resource_update {
     memory = [
         [[], 2],

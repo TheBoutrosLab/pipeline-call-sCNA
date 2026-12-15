@@ -112,7 +112,7 @@
     <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
       <li class="breadcrumb-item active">Outputs</li>
     <li class="wy-breadcrumbs-aside">
-          <a href="https://github.com/TheBoutrosLab/pipeline-call-sCNA/blob/707f7b592908d29e77d2b441e8883c691678a7a5/README.md" class="icon icon-github"> Edit on GitHub</a>
+          <a href="https://github.com/TheBoutrosLab/pipeline-call-sCNA/blob/8ec6c3b9fdcb783566c1c64e63304aa28d64dd3a/README.md" class="icon icon-github"> Edit on GitHub</a>
     </li>
   </ul>
   <hr/>
@@ -133,7 +133,8 @@
 │   │   ├── prepare_CNASignaturesInput_Battenberg/
 │   │   └── extract_CNASignatures_SigProfilerExtractor/
 │   └── intermediate/    # omitted when save_battenberg_intermediate_files = false
-│       └── call_SubclonalCopyNumber_Battenberg/
+│       ├── call_SubclonalCopyNumber_Battenberg/
+│       └── compress_intermediates_Battenberg/
 ├── validation/
 └── log-call-sCNA-&lt;version&gt;-&lt;timestamp&gt;/
 </code></pre>
@@ -220,18 +221,29 @@
 <td style="text-align: left;">Battenberg diagnostic plots.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>intermediate/call_SubclonalCopyNumber_Battenberg/</code></td>
-<td style="text-align: left;"><code>P_*.tab</code></td>
+<td style="text-align: left;"><code>intermediate/compress_intermediates_Battenberg/</code></td>
+<td style="text-align: left;"><code>P_*.tab.gz</code></td>
 <td style="text-align: left;">Tumour and normal BAF, log R and allele-count data.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>intermediate/compress_intermediates_Battenberg/</code></td>
+<td style="text-align: left;"><code>P_*.txt.gz</code></td>
+<td style="text-align: left;">Allele frequencies, imputation, phasing, segmentation and intermediate-fit data for investigation or refitting.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>intermediate/call_SubclonalCopyNumber_Battenberg/</code></td>
-<td style="text-align: left;">Remaining <code>P_*.txt</code> and <code>P_*.png</code></td>
-<td style="text-align: left;">Allele frequencies, imputation, phasing, segmentation and intermediate-fit data and plots for investigation or refitting.</td>
+<td style="text-align: left;">Remaining <code>P_*.png</code></td>
+<td style="text-align: left;">Phasing, segmentation and intermediate-fit plots.</td>
 </tr>
 </tbody>
 </table>
 <p>Files in <code>output/</code> and <code>QC/</code> are always published. <code>intermediate/</code> is published unless <code>save_battenberg_intermediate_files = false</code>.</p>
+<p>Text files under <code>intermediate/</code> are compressed with gzip level 9. PNGs are published unchanged. For refitting tools that need plain files, decompress the tables into a separate directory:</p>
+<pre><code class="language-bash">mkdir refit
+for table in intermediate/compress_intermediates_Battenberg/*.gz; do
+    gzip -dc -- &quot;$table&quot; &gt; &quot;refit/$(basename &quot;${table%.gz}&quot;)&quot;
+done
+</code></pre>
 <p>See the <a href="https://github.com/Wedge-lab/battenberg#description-of-the-output">Battenberg output documentation</a> for details.</p>
 <h3 id="qc-and-cna-signature-outputs">QC and CNA-signature outputs</h3>
 <table>
