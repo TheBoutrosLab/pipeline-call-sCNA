@@ -8,6 +8,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-15
+
 ### Changed
 
 - Split Battenberg outputs into `output/`, per-process `QC/` and `intermediate/` directories, with `save_battenberg_intermediate_files` to skip the last
@@ -71,4 +73,5 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 [3.0.0]: https://github.com/TheBoutrosLab/pipeline-call-sCNA/compare/v2.0.2...v3.0.0
 [3.1.0]: https://github.com/TheBoutrosLab/pipeline-call-sCNA/compare/v3.0.0...v3.1.0
 [3.1.1]: https://github.com/TheBoutrosLab/pipeline-call-sCNA/compare/v3.1.0...v3.1.1
-[unreleased]: https://github.com/TheBoutrosLab/pipeline-call-sCNA/compare/v3.1.1...HEAD
+[3.2.0]: https://github.com/TheBoutrosLab/pipeline-call-sCNA/compare/v3.1.1...v3.2.0
+[unreleased]: https://github.com/TheBoutrosLab/pipeline-call-sCNA/compare/v3.2.0...HEAD
