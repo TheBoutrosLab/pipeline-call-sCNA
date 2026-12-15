@@ -19,7 +19,7 @@ process extract_CNASignatures_SigProfilerExtractor {
 
     tag "${tumor_id}-${cna_caller}"
 
-    publishDir "${META.workflow_output_dir}/QC",
+    publishDir "${META.workflow_output_dir}/QC/${task.process.split(':')[-1]}",
         mode: "copy",
         saveAs: {
             "${output_filename}_${sanitize_string(file(it).getName().replace("${tumor_id}_", ""))}"

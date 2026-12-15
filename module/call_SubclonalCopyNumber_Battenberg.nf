@@ -31,7 +31,10 @@ process call_SubclonalCopyNumber_Battenberg {
             def published_name = !(basename.endsWith("${output_filename}_subclones.txt")) ? \
                 "${output_filename}_${sanitize_string(basename.replace("${tumor_id}_", ""))}" : \
                     "${output_filename}_subclones.txt"
-            return "${output_dir}/${published_name}"
+            if (output_dir == 'output') {
+                return "${output_dir}/${published_name}"
+            }
+            return "${output_dir}/${task.process.split(':')[-1]}/${published_name}"
         },
         failOnError: false
 
