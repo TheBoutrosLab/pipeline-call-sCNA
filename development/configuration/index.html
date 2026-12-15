@@ -118,7 +118,7 @@
     <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
       <li class="breadcrumb-item active">Configuration</li>
     <li class="wy-breadcrumbs-aside">
-          <a href="https://github.com/TheBoutrosLab/pipeline-call-sCNA/blob/b2da662f709e0884a9fa35f17be4cbd494aa9237/README.md" class="icon icon-github"> Edit on GitHub</a>
+          <a href="https://github.com/TheBoutrosLab/pipeline-call-sCNA/blob/707f7b592908d29e77d2b441e8883c691678a7a5/README.md" class="icon icon-github"> Edit on GitHub</a>
     </li>
   </ul>
   <hr/>
@@ -127,7 +127,7 @@
             <div class="section" itemprop="articleBody">
               
                 <h2 id="configuration">Configuration</h2>
-<p>The complete example is in <a href="https://github.com/TheBoutrosLab/pipeline-call-sCNA/blob/b2da662f709e0884a9fa35f17be4cbd494aa9237/config/template.config">config/template.config</a>, and validation rules are defined in <a href="https://github.com/TheBoutrosLab/pipeline-call-sCNA/blob/b2da662f709e0884a9fa35f17be4cbd494aa9237/config/schema.yaml">config/schema.yaml</a>.</p>
+<p>The complete example is in <a href="https://github.com/TheBoutrosLab/pipeline-call-sCNA/blob/707f7b592908d29e77d2b441e8883c691678a7a5/config/template.config">config/template.config</a>, and validation rules are defined in <a href="https://github.com/TheBoutrosLab/pipeline-call-sCNA/blob/707f7b592908d29e77d2b441e8883c691678a7a5/config/schema.yaml">config/schema.yaml</a>.</p>
 <h3 id="general-configuration">General configuration</h3>
 <table>
 <thead>
@@ -284,8 +284,19 @@
 <td style="text-align: left;">yes</td>
 <td style="text-align: left;">Minimum mapping quality for allele counting. Default: <code>35</code>.</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>save_battenberg_intermediate_files</code></td>
+<td style="text-align: left;">boolean</td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;">Publish Battenberg's <code>intermediate/</code> directory. Independent of <code>save_intermediate_files</code>. Default: <code>true</code>.</td>
+</tr>
 </tbody>
 </table>
+<p>Battenberg intermediate files are published by default. To skip them, set <code>save_battenberg_intermediate_files = false</code>; <code>save_intermediate_files</code> has no effect on them.</p>
+<pre><code class="language-groovy">params {
+    save_battenberg_intermediate_files = false
+}
+</code></pre>
 <h3 id="cnv_facets-configuration">CNV_FACETS configuration</h3>
 <table>
 <thead>
@@ -536,7 +547,7 @@
 </tbody>
 </table>
 <h3 id="resource-overrides">Resource overrides</h3>
-<p>Default process resources are defined in <a href="https://github.com/TheBoutrosLab/pipeline-call-sCNA/blob/b2da662f709e0884a9fa35f17be4cbd494aa9237/config/resources.json">config/resources.json</a>. Use <code>base_resource_update</code> to multiply the memory or CPU allocation for selected processes:</p>
+<p>Default process resources are defined in <a href="https://github.com/TheBoutrosLab/pipeline-call-sCNA/blob/707f7b592908d29e77d2b441e8883c691678a7a5/config/resources.json">config/resources.json</a>. Use <code>base_resource_update</code> to multiply the memory or CPU allocation for selected processes:</p>
 <pre><code class="language-nextflow">base_resource_update {
     memory = [
         [[], 2],

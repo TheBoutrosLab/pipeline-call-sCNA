@@ -112,7 +112,7 @@
     <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
       <li class="breadcrumb-item active">Outputs</li>
     <li class="wy-breadcrumbs-aside">
-          <a href="https://github.com/TheBoutrosLab/pipeline-call-sCNA/blob/b2da662f709e0884a9fa35f17be4cbd494aa9237/README.md" class="icon icon-github"> Edit on GitHub</a>
+          <a href="https://github.com/TheBoutrosLab/pipeline-call-sCNA/blob/707f7b592908d29e77d2b441e8883c691678a7a5/README.md" class="icon icon-github"> Edit on GitHub</a>
     </li>
   </ul>
   <hr/>
@@ -127,7 +127,13 @@
 │   └── output/
 ├── Battenberg-&lt;version&gt;/
 │   ├── output/
-│   └── QC/
+│   ├── QC/
+│   │   ├── call_SubclonalCopyNumber_Battenberg/
+│   │   ├── plot_BAFLogR_BPG/
+│   │   ├── prepare_CNASignaturesInput_Battenberg/
+│   │   └── extract_CNASignatures_SigProfilerExtractor/
+│   └── intermediate/    # omitted when save_battenberg_intermediate_files = false
+│       └── call_SubclonalCopyNumber_Battenberg/
 ├── validation/
 └── log-call-sCNA-&lt;version&gt;-&lt;timestamp&gt;/
 </code></pre>
@@ -163,79 +169,112 @@
 </tbody>
 </table>
 <h3 id="battenberg-outputs">Battenberg outputs</h3>
+<p>Published names start with <code>Battenberg-&lt;version&gt;_&lt;dataset_id&gt;_&lt;tumour_id&gt;</code>, shown as <code>P</code> below. Underscores in the rest of Battenberg's filename become hyphens. Files under <code>QC/</code> and <code>intermediate/</code> are grouped in a directory named after the process that published them.</p>
 <table>
 <thead>
 <tr>
+<th style="text-align: left;">Directory</th>
 <th style="text-align: left;">Output</th>
 <th style="text-align: left;">Description</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>*_subclones.txt</code></td>
+<td style="text-align: left;"><code>output/</code></td>
+<td style="text-align: left;"><code>P_subclones.txt</code></td>
 <td style="text-align: left;">Clonal and subclonal copy-number profile.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>*_rho_and_psi.txt</code></td>
+<td style="text-align: left;"><code>output/</code></td>
+<td style="text-align: left;"><code>P_subclones.txt.sha512</code></td>
+<td style="text-align: left;">SHA-512 checksum for the subclones file.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>output/</code></td>
+<td style="text-align: left;"><code>P_rho-and-psi.txt</code>, <code>P_cellularity-ploidy.txt</code></td>
 <td style="text-align: left;">Purity and ploidy estimates.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>*_refit_suggestion.txt</code></td>
+<td style="text-align: left;"><code>output/</code></td>
+<td style="text-align: left;"><code>P_refit-suggestion.txt</code></td>
 <td style="text-align: left;">Battenberg's default refit suggestion.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>*_custom_refit_suggestion.txt</code></td>
+<td style="text-align: left;"><code>output/</code></td>
+<td style="text-align: left;"><code>P_custom-refit-suggestion.txt</code></td>
 <td style="text-align: left;">Optional refit suggestion constrained by the configured ranges.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>*.tab</code></td>
-<td style="text-align: left;">Tumour and normal BAF/log R data.</td>
+<td style="text-align: left;"><code>output/</code></td>
+<td style="text-align: left;"><code>P_BattenbergProfile-*.png</code>, <code>P_subclones-chr*.png</code></td>
+<td style="text-align: left;">Genome-wide and per-chromosome copy-number profiles.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>*.png</code></td>
-<td style="text-align: left;">Battenberg diagnostic and copy-number plots.</td>
+<td style="text-align: left;"><code>output/</code></td>
+<td style="text-align: left;"><code>P_distance.png</code>, <code>P_second-distance.png</code></td>
+<td style="text-align: left;">Purity/ploidy solution plots.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>*.sha512</code></td>
-<td style="text-align: left;">SHA-512 checksum for the primary subclones file.</td>
+<td style="text-align: left;"><code>QC/call_SubclonalCopyNumber_Battenberg/</code></td>
+<td style="text-align: left;"><code>P_&lt;tumour_id&gt;.tumour.png</code>, <code>P_&lt;tumour_id&gt;.germline.png</code>, <code>P_coverage.png</code>, <code>P_alleleratio.png</code>, <code>P_totalcn-chrom-plot.png</code></td>
+<td style="text-align: left;">Battenberg diagnostic plots.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>intermediate/call_SubclonalCopyNumber_Battenberg/</code></td>
+<td style="text-align: left;"><code>P_*.tab</code></td>
+<td style="text-align: left;">Tumour and normal BAF, log R and allele-count data.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>intermediate/call_SubclonalCopyNumber_Battenberg/</code></td>
+<td style="text-align: left;">Remaining <code>P_*.txt</code> and <code>P_*.png</code></td>
+<td style="text-align: left;">Allele frequencies, imputation, phasing, segmentation and intermediate-fit data and plots for investigation or refitting.</td>
 </tr>
 </tbody>
 </table>
+<p>Files in <code>output/</code> and <code>QC/</code> are always published. <code>intermediate/</code> is published unless <code>save_battenberg_intermediate_files = false</code>.</p>
 <p>See the <a href="https://github.com/Wedge-lab/battenberg#description-of-the-output">Battenberg output documentation</a> for details.</p>
 <h3 id="qc-and-cna-signature-outputs">QC and CNA-signature outputs</h3>
 <table>
 <thead>
 <tr>
+<th style="text-align: left;">Directory under <code>QC/</code></th>
 <th style="text-align: left;">Output</th>
 <th style="text-align: left;">Description</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td style="text-align: left;"><code>plot_BAFLogR_BPG/</code></td>
 <td style="text-align: left;"><code>*BAF*.png</code>, <code>*LogR*.png</code></td>
 <td style="text-align: left;">Per-chromosome and genome-wide BAF/log R plots.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>prepare_CNASignaturesInput_Battenberg/</code></td>
 <td style="text-align: left;"><code>*seg_input.txt</code></td>
 <td style="text-align: left;">Battenberg segmentation input prepared for SigProfilerExtractor.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>extract_CNASignatures_SigProfilerExtractor/</code></td>
 <td style="text-align: left;"><code>*BATTENBERG.CNV48.matrix.tsv</code></td>
 <td style="text-align: left;">CNV48 count matrix.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>extract_CNASignatures_SigProfilerExtractor/</code></td>
 <td style="text-align: left;"><code>*CNV48/</code></td>
 <td style="text-align: left;">SigProfilerExtractor CNA-signature results.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>extract_CNASignatures_SigProfilerExtractor/</code></td>
 <td style="text-align: left;"><code>*CosmicTemplates/</code></td>
 <td style="text-align: left;">COSMIC reference templates used during decomposition.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>extract_CNASignatures_SigProfilerExtractor/</code></td>
 <td style="text-align: left;"><code>*JOB_METADATA.txt</code></td>
 <td style="text-align: left;">SigProfilerExtractor run metadata.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>extract_CNASignatures_SigProfilerExtractor/</code></td>
 <td style="text-align: left;"><code>*Seeds.txt</code></td>
 <td style="text-align: left;">Random seeds used by SigProfilerExtractor.</td>
 </tr>
