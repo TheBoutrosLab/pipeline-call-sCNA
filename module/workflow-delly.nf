@@ -1,5 +1,6 @@
 include { prepare_gSNP_BCFtools; prepare_sSV_BCFtools; merge_sCNA_BCFtools; convert_sCNA_BCFtools } from "./delly_bcftools"
 include { call_sCNA_Delly; genotype_sCNA_Delly; filter_sCNA_Delly } from "./delly"
+include { generate_checksum_PipeVal as generate_sha512_Delly } from "../external/pipeline-Nextflow-module/modules/PipeVal/generate-checksum/main.nf"
 
 workflow workflow_delly {
     take:
@@ -111,4 +112,23 @@ workflow workflow_delly {
         pair_ids,
         filter_sCNA_Delly.out.somatic_cnv
     )
+
+    checksum_meta = META.map{ base_m ->
+        base_m + [
+            'output_dir': "${base_m.workflow_output_dir}/output",
+            'docker_image': params.docker_image_validate
+        ]
+    }
+
+    generate_sha512_Delly(
+        checksum_meta.combine(
+            filter_sCNA_Delly.out.somatic_cnv
+                .mix(convert_sCNA_BCFtools.out.somatic_cnv_vcf)
+                .flatten()
+        )
+    )
+
+    emit:
+    somatic_cnv = filter_sCNA_Delly.out.somatic_cnv
+    somatic_cnv_vcf = convert_sCNA_BCFtools.out.somatic_cnv_vcf
 }
