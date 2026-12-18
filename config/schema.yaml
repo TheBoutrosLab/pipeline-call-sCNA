@@ -331,3 +331,13 @@ input:
           type: 'BAMEntryList'
           required: false
           help: 'Input tumor BAMs'
+    germline_snp_calls:
+      type: 'Path'
+      mode: 'r'
+      required: false
+      help: 'Absolute path to indexed germline calls containing the matched normal'
+    delly_sv_calls:
+      type: 'Path'
+      mode: 'r'
+      required: false
+      help: 'Absolute path to indexed somatic DELLY SV calls for this pair'
