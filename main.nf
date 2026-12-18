@@ -57,7 +57,7 @@ Starting workflow...
 ------------------------------------
 """
 
-if ('delly' in params.algorithm) {
+if ('Delly' in params.algorithm) {
     if (params.use_target_bed) {
         log.warn "`target_bed` only restricts CNV_FACETS. DELLY needs whole-genome data and will process the whole genome."
     }
@@ -165,7 +165,7 @@ workflow {
     /**
     *   Call somatic copy-number variants with DELLY
     */
-    if ('delly' in params.algorithm) {
+    if ('Delly' in params.algorithm) {
         workflow_delly(
             delly_meta,
             input_ch_paired_bams

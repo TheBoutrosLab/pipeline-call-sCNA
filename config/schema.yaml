@@ -37,7 +37,7 @@ algorithm:
   choices:
     - Battenberg
     - cnv_facets
-    - delly
+    - Delly
 reference_fasta:
   type: 'RegularFile'
   required: true
