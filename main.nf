@@ -4,6 +4,7 @@ include { run_validate_PipeVal } from './external/pipeline-Nextflow-module/modul
 include { indexFile } from './external/pipeline-Nextflow-module/modules/common/indexFile/main.nf'
 include { workflow_cnv_facets } from './module/workflow-cnv_facets.nf'
 include { workflow_battenberg } from './module/workflow-battenberg.nf'
+include { workflow_delly } from './module/workflow-delly.nf'
 
 log.info """\
 =====================================
@@ -121,6 +122,12 @@ workflow {
         ]
     }
 
+    delly_meta = base_meta.map{ base_m ->
+        base_m + [
+            'workflow_output_dir': "${base_m.output_dir}/DELLY-${params.delly_version}"
+        ]
+    }
+
     /**
     *   Input validation
     */
@@ -151,6 +158,16 @@ workflow {
     if ('Battenberg' in params.algorithm) {
         workflow_battenberg(
             battenberg_meta,
+            input_ch_paired_bams
+        )
+    }
+
+    /**
+    *   Call somatic copy-number variants with DELLY
+    */
+    if ('delly' in params.algorithm) {
+        workflow_delly(
+            delly_meta,
             input_ch_paired_bams
         )
     }
