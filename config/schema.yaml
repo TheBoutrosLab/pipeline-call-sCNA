@@ -37,6 +37,15 @@ algorithm:
   choices:
     - Battenberg
     - cnv_facets
+    - delly
+reference_fasta:
+  type: 'RegularFile'
+  required: true
+  help: 'Absolute path to the uncompressed reference genome FASTA used by DELLY'
+delly_cnv_exclude_map:
+  type: 'RegularFile'
+  required: true
+  help: 'Absolute path to the DELLY CNV exclusion map for the reference build'
 position_scale:
   type: 'String'
   required: true
@@ -332,12 +341,10 @@ input:
           required: false
           help: 'Input tumor BAMs'
     germline_snp_calls:
-      type: 'Path'
-      mode: 'r'
+      type: 'RegularFile'
       required: false
       help: 'Absolute path to indexed germline calls containing the matched normal'
     delly_sv_calls:
-      type: 'Path'
-      mode: 'r'
+      type: 'RegularFile'
       required: false
       help: 'Absolute path to indexed somatic DELLY SV calls for this pair'

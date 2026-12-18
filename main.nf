@@ -26,6 +26,8 @@ Current Configuration:
         battenberg_reference: "${params.battenberg_reference}"
         dbSNP_file: "${params.dbSNP_file}"
         reference_dict: "${params.reference_dict}"
+        reference_fasta: "${params.reference_fasta}"
+        delly_cnv_exclude_map: "${params.delly_cnv_exclude_map}"
         position_scale: "${params.position_scale}"
 
     - output:
@@ -53,6 +55,15 @@ Current Configuration:
 Starting workflow...
 ------------------------------------
 """
+
+if ('delly' in params.algorithm) {
+    if (params.use_target_bed) {
+        log.warn "`target_bed` only restricts CNV_FACETS. DELLY needs whole-genome data and will process the whole genome."
+    }
+    if (params.exome) {
+        log.warn "`exome` only controls signature normalization. DELLY needs whole-genome data and will process the whole genome."
+    }
+}
 
 workflow {
     /**
