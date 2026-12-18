@@ -43,6 +43,8 @@ Current Configuration:
         tool BoutrosLabPlottingGeneral: ${params.docker_image_bpg}
         tool PipeVal: ${params.docker_image_validate}
         tool SigProfilerExtractor: ${params.docker_image_sigprofilerextractor}
+        tool DELLY: ${params.docker_image_delly}
+        tool BCFtools: ${params.docker_image_bcftools}
 
     All parameters:
         ${params}
