@@ -120,7 +120,7 @@
                 }
             }
         },
-        "call_sCNA_Delly|genotype_sCNA_Delly": {
+        "call_sCNA_Delly": {
             "cpus": {
                 "min": 1,
                 "fraction": 0.5,
@@ -138,7 +138,79 @@
                 }
             }
         },
-        "prepare_gSNP_BCFtools|prepare_sSV_BCFtools|merge_sCNA_BCFtools|convert_sCNA_BCFtools": {
+        "genotype_sCNA_Delly": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.5,
+                "max": 1
+            },
+            "memory": {
+                "min": "2 GB",
+                "fraction": 0.53,
+                "max": "2 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "add",
+                    "operand": "2 GB"
+                }
+            }
+        },
+        "prepare_gSNP_BCFtools": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.5,
+                "max": 1
+            },
+            "memory": {
+                "min": "1 GB",
+                "fraction": 0.26,
+                "max": "1 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "exponential",
+                    "operand": 2
+                }
+            }
+        },
+        "prepare_sSV_BCFtools": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.5,
+                "max": 1
+            },
+            "memory": {
+                "min": "1 GB",
+                "fraction": 0.26,
+                "max": "1 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "exponential",
+                    "operand": 2
+                }
+            }
+        },
+        "merge_sCNA_BCFtools": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.5,
+                "max": 1
+            },
+            "memory": {
+                "min": "1 GB",
+                "fraction": 0.26,
+                "max": "1 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "exponential",
+                    "operand": 2
+                }
+            }
+        },
+        "convert_sCNA_BCFtools": {
             "cpus": {
                 "min": 1,
                 "fraction": 0.5,
@@ -284,7 +356,7 @@
                 }
             }
         },
-        "call_sCNA_Delly|genotype_sCNA_Delly": {
+        "call_sCNA_Delly": {
             "cpus": {
                 "min": 1,
                 "fraction": 0.06,
@@ -302,7 +374,79 @@
                 }
             }
         },
-        "prepare_gSNP_BCFtools|prepare_sSV_BCFtools|merge_sCNA_BCFtools|convert_sCNA_BCFtools": {
+        "genotype_sCNA_Delly": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.06,
+                "max": 1
+            },
+            "memory": {
+                "min": "8 GB",
+                "fraction": 0.26,
+                "max": "8 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "exponential",
+                    "operand": 2
+                }
+            }
+        },
+        "prepare_gSNP_BCFtools": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.06,
+                "max": 1
+            },
+            "memory": {
+                "min": "1 GB",
+                "fraction": 0.03,
+                "max": "1 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "exponential",
+                    "operand": 2
+                }
+            }
+        },
+        "prepare_sSV_BCFtools": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.06,
+                "max": 1
+            },
+            "memory": {
+                "min": "1 GB",
+                "fraction": 0.03,
+                "max": "1 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "exponential",
+                    "operand": 2
+                }
+            }
+        },
+        "merge_sCNA_BCFtools": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.06,
+                "max": 1
+            },
+            "memory": {
+                "min": "1 GB",
+                "fraction": 0.03,
+                "max": "1 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "exponential",
+                    "operand": 2
+                }
+            }
+        },
+        "convert_sCNA_BCFtools": {
             "cpus": {
                 "min": 1,
                 "fraction": 0.06,
@@ -448,7 +592,7 @@
                 }
             }
         },
-        "call_sCNA_Delly|genotype_sCNA_Delly": {
+        "call_sCNA_Delly": {
             "cpus": {
                 "min": 1,
                 "fraction": 0.03,
@@ -466,7 +610,79 @@
                 }
             }
         },
-        "prepare_gSNP_BCFtools|prepare_sSV_BCFtools|merge_sCNA_BCFtools|convert_sCNA_BCFtools": {
+        "genotype_sCNA_Delly": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.03,
+                "max": 1
+            },
+            "memory": {
+                "min": "15 GB",
+                "fraction": 0.25,
+                "max": "15 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "exponential",
+                    "operand": 2
+                }
+            }
+        },
+        "prepare_gSNP_BCFtools": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.03,
+                "max": 1
+            },
+            "memory": {
+                "min": "1 GB",
+                "fraction": 0.02,
+                "max": "1 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "exponential",
+                    "operand": 2
+                }
+            }
+        },
+        "prepare_sSV_BCFtools": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.03,
+                "max": 1
+            },
+            "memory": {
+                "min": "1 GB",
+                "fraction": 0.02,
+                "max": "1 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "exponential",
+                    "operand": 2
+                }
+            }
+        },
+        "merge_sCNA_BCFtools": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.03,
+                "max": 1
+            },
+            "memory": {
+                "min": "1 GB",
+                "fraction": 0.02,
+                "max": "1 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "exponential",
+                    "operand": 2
+                }
+            }
+        },
+        "convert_sCNA_BCFtools": {
             "cpus": {
                 "min": 1,
                 "fraction": 0.03,
@@ -624,7 +840,7 @@
                 }
             }
         },
-        "call_sCNA_Delly|genotype_sCNA_Delly": {
+        "call_sCNA_Delly": {
             "cpus": {
                 "min": 1,
                 "fraction": 0.01,
@@ -642,7 +858,79 @@
                 }
             }
         },
-        "prepare_gSNP_BCFtools|prepare_sSV_BCFtools|merge_sCNA_BCFtools|convert_sCNA_BCFtools": {
+        "genotype_sCNA_Delly": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.01,
+                "max": 1
+            },
+            "memory": {
+                "min": "30 GB",
+                "fraction": 0.22,
+                "max": "30 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "exponential",
+                    "operand": 2
+                }
+            }
+        },
+        "prepare_gSNP_BCFtools": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.01,
+                "max": 1
+            },
+            "memory": {
+                "min": "1 GB",
+                "fraction": 0.01,
+                "max": "1 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "exponential",
+                    "operand": 2
+                }
+            }
+        },
+        "prepare_sSV_BCFtools": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.01,
+                "max": 1
+            },
+            "memory": {
+                "min": "1 GB",
+                "fraction": 0.01,
+                "max": "1 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "exponential",
+                    "operand": 2
+                }
+            }
+        },
+        "merge_sCNA_BCFtools": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.01,
+                "max": 1
+            },
+            "memory": {
+                "min": "1 GB",
+                "fraction": 0.01,
+                "max": "1 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "exponential",
+                    "operand": 2
+                }
+            }
+        },
+        "convert_sCNA_BCFtools": {
             "cpus": {
                 "min": 1,
                 "fraction": 0.01,
@@ -800,7 +1088,7 @@
                 }
             }
         },
-        "call_sCNA_Delly|genotype_sCNA_Delly": {
+        "call_sCNA_Delly": {
             "cpus": {
                 "min": 1,
                 "fraction": 0.02,
@@ -818,7 +1106,79 @@
                 }
             }
         },
-        "prepare_gSNP_BCFtools|prepare_sSV_BCFtools|merge_sCNA_BCFtools|convert_sCNA_BCFtools": {
+        "genotype_sCNA_Delly": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.02,
+                "max": 1
+            },
+            "memory": {
+                "min": "60 GB",
+                "fraction": 0.06,
+                "max": "60 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "exponential",
+                    "operand": 2
+                }
+            }
+        },
+        "prepare_gSNP_BCFtools": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.02,
+                "max": 1
+            },
+            "memory": {
+                "min": "1 GB",
+                "fraction": 0.00,
+                "max": "1 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "exponential",
+                    "operand": 2
+                }
+            }
+        },
+        "prepare_sSV_BCFtools": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.02,
+                "max": 1
+            },
+            "memory": {
+                "min": "1 GB",
+                "fraction": 0.00,
+                "max": "1 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "exponential",
+                    "operand": 2
+                }
+            }
+        },
+        "merge_sCNA_BCFtools": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.02,
+                "max": 1
+            },
+            "memory": {
+                "min": "1 GB",
+                "fraction": 0.00,
+                "max": "1 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "exponential",
+                    "operand": 2
+                }
+            }
+        },
+        "convert_sCNA_BCFtools": {
             "cpus": {
                 "min": 1,
                 "fraction": 0.02,
@@ -976,7 +1336,7 @@
                 }
             }
         },
-        "call_sCNA_Delly|genotype_sCNA_Delly": {
+        "call_sCNA_Delly": {
             "cpus": {
                 "min": 1,
                 "fraction": 0.01,
@@ -994,7 +1354,79 @@
                 }
             }
         },
-        "prepare_gSNP_BCFtools|prepare_sSV_BCFtools|merge_sCNA_BCFtools|convert_sCNA_BCFtools": {
+        "genotype_sCNA_Delly": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.01,
+                "max": 1
+            },
+            "memory": {
+                "min": "2 GB",
+                "fraction": 0.22,
+                "max": "60 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "exponential",
+                    "operand": 2
+                }
+            }
+        },
+        "prepare_gSNP_BCFtools": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.01,
+                "max": 1
+            },
+            "memory": {
+                "min": "1 GB",
+                "fraction": 0.01,
+                "max": "1 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "exponential",
+                    "operand": 2
+                }
+            }
+        },
+        "prepare_sSV_BCFtools": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.01,
+                "max": 1
+            },
+            "memory": {
+                "min": "1 GB",
+                "fraction": 0.01,
+                "max": "1 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "exponential",
+                    "operand": 2
+                }
+            }
+        },
+        "merge_sCNA_BCFtools": {
+            "cpus": {
+                "min": 1,
+                "fraction": 0.01,
+                "max": 1
+            },
+            "memory": {
+                "min": "1 GB",
+                "fraction": 0.01,
+                "max": "1 GB"
+            },
+            "retry_strategy": {
+                "memory": {
+                    "strategy": "exponential",
+                    "operand": 2
+                }
+            }
+        },
+        "convert_sCNA_BCFtools": {
             "cpus": {
                 "min": 1,
                 "fraction": 0.01,
