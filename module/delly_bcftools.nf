@@ -110,3 +110,69 @@ process prepare_sSV_BCFtools {
     bcftools index sv.bcf
     """
 }
+
+/**
+* Merge the tumour and control copy-number calls by variant ID, tumour first,
+* and write the sample sheet that DELLY's somatic filter reads.
+*/
+process merge_sCNA_BCFtools {
+    container params.docker_image_bcftools
+
+    tag "${tumor_id}-${normal_id}"
+
+    ext log_dir_suffix: { "-${tumor_id}-${normal_id}" }
+
+    input:
+        val(META)
+        tuple val(tumor_id), val(normal_id)
+        tuple path(tumor_cnv), path(tumor_cnv_index)
+        tuple path(control_cnv), path(control_cnv_index)
+
+    output:
+        tuple path('paired.bcf'), path('paired.bcf.csi'), emit: paired_cnv
+        path('samples.tsv'), emit: sample_sheet
+
+    script:
+    """
+    set -euo pipefail
+
+    bcftools merge -m id -Ob -o paired.bcf "${tumor_cnv}" "${control_cnv}"
+    bcftools index paired.bcf
+
+    printf '%s\\ttumor\\n%s\\tcontrol\\n' "${tumor_id}" "${normal_id}" > samples.tsv
+    """
+}
+
+/**
+* Convert the filtered somatic copy-number calls to a TBI-indexed VCF.
+*/
+process convert_sCNA_BCFtools {
+    container params.docker_image_bcftools
+
+    tag "${tumor_id}-${normal_id}"
+
+    ext log_dir_suffix: { "-${tumor_id}-${normal_id}" }
+
+    input:
+        val(META)
+        tuple val(tumor_id), val(normal_id)
+        tuple path(somatic_cnv), path(somatic_cnv_index)
+
+    output:
+        tuple path("${output_filename}.vcf.gz"), path("${output_filename}.vcf.gz.tbi"), emit: somatic_cnv_vcf
+
+    script:
+    output_filename = generate_standard_filename(
+        "DELLY-${params.delly_version}",
+        params.dataset_id,
+        tumor_id,
+        [additional_information: 'sCNA']
+    )
+
+    """
+    set -euo pipefail
+
+    bcftools view -Oz -o "${output_filename}.vcf.gz" "${somatic_cnv}"
+    bcftools index -t "${output_filename}.vcf.gz"
+    """
+}
