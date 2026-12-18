@@ -22,6 +22,13 @@ process call_sCNA_Delly {
 
     tag "${tumor_id}-${normal_id}"
 
+    publishDir "${META.workflow_output_dir}/intermediate/${task.process.split(':')[-1]}",
+        enabled: params.save_intermediate_files,
+        pattern: "tumor.*",
+        mode: "copy",
+        saveAs: { "${output_filename}_${file(it).getName()}" },
+        failOnError: false
+
     ext log_dir_suffix: { "-${tumor_id}-${normal_id}" }
 
     input:
@@ -39,6 +46,13 @@ process call_sCNA_Delly {
         path('tumor.seg.bed'), emit: segmentation
 
     script:
+    output_filename = generate_standard_filename(
+        "DELLY-${params.delly_version}",
+        params.dataset_id,
+        tumor_id,
+        [additional_information: 'sCNA']
+    )
+
     snp_file = snp_sites.find { !it.name.endsWith('.csi') }
     sv_file = sv_calls.find { !it.name.endsWith('.csi') }
     fitting_args = snp_file ? "-y auto -b \"${snp_file}\"" : ''
@@ -69,6 +83,13 @@ process genotype_sCNA_Delly {
 
     tag "${tumor_id}-${normal_id}"
 
+    publishDir "${META.workflow_output_dir}/intermediate/${task.process.split(':')[-1]}",
+        enabled: params.save_intermediate_files,
+        pattern: "control.bcf*",
+        mode: "copy",
+        saveAs: { "${output_filename}_${file(it).getName()}" },
+        failOnError: false
+
     ext log_dir_suffix: { "-${tumor_id}-${normal_id}" }
 
     input:
@@ -84,6 +105,13 @@ process genotype_sCNA_Delly {
         tuple path('control.bcf'), path('control.bcf.csi'), emit: control_cnv
 
     script:
+    output_filename = generate_standard_filename(
+        "DELLY-${params.delly_version}",
+        params.dataset_id,
+        tumor_id,
+        [additional_information: 'sCNA']
+    )
+
     snp_file = snp_sites.find { !it.name.endsWith('.csi') }
     snp_args = snp_file ? "-b \"${snp_file}\"" : ''
 
@@ -109,6 +137,11 @@ process filter_sCNA_Delly {
     container params.docker_image_delly
 
     tag "${tumor_id}-${normal_id}"
+
+    publishDir "${META.workflow_output_dir}/output",
+        pattern: "${output_filename}.bcf*",
+        mode: "copy",
+        failOnError: false
 
     ext log_dir_suffix: { "-${tumor_id}-${normal_id}" }
 

@@ -120,6 +120,13 @@ process merge_sCNA_BCFtools {
 
     tag "${tumor_id}-${normal_id}"
 
+    publishDir "${META.workflow_output_dir}/intermediate/${task.process.split(':')[-1]}",
+        enabled: params.save_intermediate_files,
+        pattern: "{paired.bcf*,samples.tsv}",
+        mode: "copy",
+        saveAs: { "${output_filename}_${file(it).getName()}" },
+        failOnError: false
+
     ext log_dir_suffix: { "-${tumor_id}-${normal_id}" }
 
     input:
@@ -133,6 +140,13 @@ process merge_sCNA_BCFtools {
         path('samples.tsv'), emit: sample_sheet
 
     script:
+    output_filename = generate_standard_filename(
+        "DELLY-${params.delly_version}",
+        params.dataset_id,
+        tumor_id,
+        [additional_information: 'sCNA']
+    )
+
     """
     set -euo pipefail
 
@@ -150,6 +164,11 @@ process convert_sCNA_BCFtools {
     container params.docker_image_bcftools
 
     tag "${tumor_id}-${normal_id}"
+
+    publishDir "${META.workflow_output_dir}/output",
+        pattern: "${output_filename}.vcf.gz*",
+        mode: "copy",
+        failOnError: false
 
     ext log_dir_suffix: { "-${tumor_id}-${normal_id}" }
 
