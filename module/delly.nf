@@ -12,7 +12,8 @@ include { generate_standard_filename } from '../external/pipeline-Nextflow-modul
 
 /**
 * Discover somatic copy-number variants in the tumour from read depth.
-* SNP sites, when given, enable purity and ploidy fitting. SV calls, when given, inform segmentation.
+* SNP sites, when given, enable purity and ploidy fitting. A set tumor ploidy or purity replaces fitting
+* of that value, and a set ploidy turns fitting off. SV calls, when given, inform segmentation.
 *
 * The SNP and SV evidence are staged in their own directories, because the common SNP sites keep
 * their original name and could otherwise collide with a task file.
@@ -55,7 +56,11 @@ process call_sCNA_Delly {
 
     snp_file = snp_sites.find { !it.name.endsWith('.csi') }
     sv_file = sv_calls.find { !it.name.endsWith('.csi') }
-    fitting_args = snp_file ? "-y auto -b \"${snp_file}\"" : ''
+    ploidy_arg = params.containsKey('delly_tumor_ploidy')
+        ? "-y ${params.delly_tumor_ploidy}"
+        : (snp_file ? '-y auto' : '')
+    purity_arg = params.containsKey('delly_tumor_purity') ? "-p ${params.delly_tumor_purity}" : ''
+    snp_args = snp_file ? "-b \"${snp_file}\"" : ''
     sv_args = sv_file ? "-s \"${sv_file}\"" : ''
 
     """
@@ -66,7 +71,9 @@ process call_sCNA_Delly {
         -g "${reference_fasta}" \
         -x "${cnv_exclude_map}" \
         --sex ${sex} \
-        ${fitting_args} \
+        ${ploidy_arg} \
+        ${purity_arg} \
+        ${snp_args} \
         ${sv_args} \
         -c tumor.cov.gz \
         -u tumor.seg.bed \
