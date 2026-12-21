@@ -29,6 +29,8 @@ Current Configuration:
         reference_dict: "${params.reference_dict}"
         reference_fasta: "${params.reference_fasta}"
         delly_cnv_exclude_map: "${params.delly_cnv_exclude_map}"
+        delly_tumor_ploidy: ${params.containsKey('delly_tumor_ploidy') ? params.delly_tumor_ploidy : 'not set'}
+        delly_tumor_purity: ${params.containsKey('delly_tumor_purity') ? params.delly_tumor_purity : 'not set'}
         position_scale: "${params.position_scale}"
 
     - output:

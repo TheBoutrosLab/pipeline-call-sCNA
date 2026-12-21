@@ -50,6 +50,14 @@ delly_common_snp_sites:
   type: 'RegularFile'
   required: false
   help: 'Absolute path to a BCF of common SNP sites, with its CSI index beside it, for DELLY purity and ploidy fitting when input.germline_snp_calls is omitted or leaves no usable sites'
+delly_tumor_ploidy:
+  type: 'Ploidy'
+  required: false
+  help: 'Tumor ploidy for DELLY, greater than 0. Replaces automatic ploidy fitting and, unless delly_tumor_purity is set, leaves the purity at 1'
+delly_tumor_purity:
+  type: 'Purity'
+  required: false
+  help: 'Tumor purity for DELLY, from 0.1 to 1. Replaces automatic purity fitting'
 position_scale:
   type: 'String'
   required: true
