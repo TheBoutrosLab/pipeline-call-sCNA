@@ -53,11 +53,11 @@ delly_common_snp_sites:
 delly_tumor_ploidy:
   type: 'Ploidy'
   required: false
-  help: 'Tumor ploidy for DELLY, greater than 0. Replaces automatic ploidy fitting and, unless delly_tumor_purity is set, leaves the purity at 1'
+  help: 'Copy number DELLY gives its reference coverage, taken from tumor windows near the median coverage, greater than 0. Not the average ploidy that callers such as Battenberg report. Turns off automatic fitting and, unless delly_tumor_purity is set, leaves the purity at 1'
 delly_tumor_purity:
   type: 'Purity'
   required: false
-  help: 'Tumor purity for DELLY, from 0.1 to 1. Replaces automatic purity fitting'
+  help: 'Tumor purity for DELLY, the fraction of tumor cells, from 0.1 to 1. Replaces automatic purity fitting'
 position_scale:
   type: 'String'
   required: true
