@@ -80,6 +80,15 @@ workflow workflow_delly {
         sv_evidence
     )
 
+    // A fitted ploidy below 1.5 calls the tumor's typical coverage a single copy, which halves
+    // every copy number. The warning leaves the calls unchanged.
+    call_sCNA_Delly.out.fit_ploidy
+        .subscribe{ tumor_id, fit_ploidy ->
+            if (fit_ploidy && fit_ploidy.toFloat() < 1.5) {
+                log.warn "DELLY fitted ploidy ${fit_ploidy} for ${tumor_id}, calling the tumor's typical coverage a single copy. This can halve every copy number, report unchanged regions as somatic losses and drop real gains. Review the fit and consider setting delly_tumor_ploidy, usually to 2, and delly_tumor_purity."
+            }
+        }
+
     genotype_sCNA_Delly(
         META,
         pair.map{

@@ -14,6 +14,8 @@ include { generate_standard_filename } from '../external/pipeline-Nextflow-modul
 * Discover somatic copy-number variants in the tumour from read depth.
 * SNP sites, when given, enable purity and ploidy fitting. A set tumor ploidy or purity replaces fitting
 * of that value, and a set ploidy turns fitting off. SV calls, when given, inform segmentation.
+* DELLY's messages are also kept in delly-cnv.log, from which the fitted ploidy is read; it is
+* empty when DELLY did not fit.
 *
 * The SNP and SV evidence are staged in their own directories, because the common SNP sites keep
 * their original name and could otherwise collide with a task file.
@@ -45,6 +47,7 @@ process call_sCNA_Delly {
         tuple path('tumor.bcf'), path('tumor.bcf.csi'), emit: tumor_cnv
         path('tumor.cov.gz'), emit: coverage
         path('tumor.seg.bed'), emit: segmentation
+        tuple val(tumor_id), env('fit_ploidy'), emit: fit_ploidy
 
     script:
     output_filename = generate_standard_filename(
@@ -78,7 +81,10 @@ process call_sCNA_Delly {
         -c tumor.cov.gz \
         -u tumor.seg.bed \
         -o tumor.bcf \
-        "${tumor_bam}"
+        "${tumor_bam}" \
+        2>&1 | tee delly-cnv.log
+
+    fit_ploidy=\$(sed -n 's|.*Purity/ploidy fit: .*, ploidy ||p' delly-cnv.log)
     """
 }
 
