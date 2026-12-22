@@ -4,16 +4,16 @@
     "title": "development",
     "aliases": [],
     "properties": {
-      "commit": "2a1e3a0df9af325a7ede944fcdd35cb06ea10267",
-      "date": "2026-12-15T18:56:57-05:00"
+      "commit": "1f10a2290f2ddcceb3d9400d4e04787a897d3d68",
+      "date": "2026-12-22T13:09:44-05:00"
     }
   },
   {
     "version": "v3.2.0",
     "title": "v3.2.0",
     "aliases": [
-      "latest",
-      "release-candidate"
+      "release-candidate",
+      "latest"
     ],
     "properties": {
       "commit": "2a1e3a0df9af325a7ede944fcdd35cb06ea10267",
