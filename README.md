@@ -37,6 +37,8 @@ The pipeline supports local execution and Slurm-based HPC execution using Docker
 
 The pipeline must be run with exactly one tumour BAM and one matched normal BAM. Each BAM must contain a single sample identifier in its read-group `SM` tags, and the two BAMs must have different identifiers.
 
+DELLY requires coordinate-sorted, indexed, duplicate-marked whole-genome BAMs for both samples.
+
 1. Copy and edit the example [configuration file](config/template.config).
 2. Copy and edit the example [input YAML](input/input-call-sCNA.yaml), or the [example with DELLY's optional files](input/input-call-sCNA-with-delly.yaml).
 3. Run the pipeline:
@@ -211,7 +213,9 @@ DELLY uses one SNP file for both samples, chosen as follows:
 | Not given | Given | Common SNP sites |
 | Not given | Not given | None |
 
-From the germline calls, the pipeline keeps PASS biallelic SNPs that are heterozygous in the matched normal and logs their number in the process log. When none remain, it warns on the Nextflow log and falls back as the table shows.
+Use germline calls with high-confidence genotypes in the matched normal. The pipeline keeps biallelic SNPs with a site-level `PASS` and a heterozygous genotype in the normal. It does not filter on genotype quality (`GQ`) or the sample-level filter (`FT`).
+
+The pipeline records the retained SNP count in the process log. When none remain, it warns in the Nextflow log and falls back as the table shows.
 
 #### Input combinations
 
@@ -241,7 +245,9 @@ See [DELLY limitations](#delly-limitations) for choosing the values.
 
 #### DELLY limitations
 
-Without a SNP file or purity and ploidy settings, DELLY assumes tumour purity 1 and ploidy 2, even when you supply SVs. This can reduce sensitivity in impure tumours. When the germline SNP calls leave no usable SNPs, the pipeline warns and uses the common SNP sites if given. With SNPs, review the retained count and fit messages. Sparse coverage can yield unreliable estimates even when the task succeeds.
+Without SNPs, DELLY defaults to tumour purity 1 and ploidy 2, even when you supply SVs. Assuming purity 1 can reduce sensitivity in impure tumours. If no germline SNPs pass and no common SNP sites are configured, the warning lists both defaults. Any `delly_tumor_purity` or `delly_tumor_ploidy` set in config still takes precedence.
+
+With SNPs, review the retained count and fit messages. Sparse coverage can yield unreliable estimates even when the task succeeds.
 
 Automatic fitting keeps the lowest ploidy that fits nearly as well as the best, so it can underestimate the ploidy of aneuploid tumours. The pipeline warns when the fitted ploidy is below 1.5, which calls most of the genome a single copy. Compare DELLY's copy numbers with another caller's in the same regions, and set `delly_tumor_ploidy` and `delly_tumor_purity` when they disagree. Another caller's purity carries over directly, but its ploidy does not. DELLY's ploidy is the copy number it gives its reference coverage, taken from windows near the median coverage, not the genome-average copy number. Set it to the other caller's copy number in the regions where the log R in DELLY's [tumour coverage file](#delly-outputs), is near 0. A set ploidy turns fitting off and leaves the purity at 1 unless the purity is also set.
 
