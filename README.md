@@ -17,10 +17,11 @@
 
 ## Overview
 
-call-sCNA is a Nextflow pipeline for calling somatic copy-number aberrations (sCNAs) from one tumour BAM and its matched normal BAM. It supports two callers:
+call-sCNA is a Nextflow pipeline for calling somatic copy-number aberrations (sCNAs) from one tumour BAM and its matched normal BAM. It supports three callers:
 
 - [CNV_FACETS](https://github.com/dariober/cnv_facets), a wrapper around [FACETS](https://github.com/mskcc/facets), for whole-genome, whole-exome, and targeted sequencing.
 - [Battenberg](https://github.com/Wedge-lab/battenberg) for clonal and subclonal copy-number analysis of whole-genome sequencing data.
+- [DELLY](https://github.com/dellytools/delly) for read-depth copy-number calling of whole-genome sequencing data, optionally informed by germline SNPs and DELLY structural-variant (SV) calls.
 
 The Battenberg workflow also:
 
@@ -37,7 +38,7 @@ The pipeline supports local execution and Slurm-based HPC execution using Docker
 The pipeline must be run with exactly one tumour BAM and one matched normal BAM. Each BAM must contain a single sample identifier in its read-group `SM` tags, and the two BAMs must have different identifiers.
 
 1. Copy and edit the example [configuration file](config/template.config).
-2. Copy and edit the example [input YAML](input/input-call-sCNA.yaml).
+2. Copy and edit the example [input YAML](input/input-call-sCNA.yaml), or the [example with DELLY's optional files](input/input-call-sCNA-with-delly.yaml).
 3. Run the pipeline:
 
 ```bash
@@ -81,6 +82,10 @@ For both tumour and normal samples, BoutrosLab Plotting General generates:
 
 The Battenberg copy-number profile is converted to SigProfilerExtractor segmentation input. SigProfilerExtractor then generates the CNV48 matrix, extracted signatures, COSMIC templates, seeds, and job metadata.
 
+### 6. Call sCNAs with DELLY
+
+DELLY discovers copy-number variants from tumour read depth and genotypes the same sites in the matched normal. BCFtools merges the two samples, DELLY's somatic filter keeps the variants that differ from the normal, and BCFtools converts the result to an indexed VCF. Optional germline SNPs or common SNP sites enable purity and ploidy fitting, and optional DELLY SV calls inform segmentation. DELLY runs independently of the other callers. See [DELLY configuration](#delly-configuration).
+
 ## Inputs
 
 ### Input YAML
@@ -90,6 +95,8 @@ The Battenberg copy-number profile is converted to SigProfilerExtractor segmenta
 | `patient_id` | string | yes | Patient identifier. |
 | `input.BAM.normal` | list of paths | yes | Exactly one matched-normal BAM. |
 | `input.BAM.tumor` | list of paths | yes | Exactly one tumour BAM. |
+| `input.germline_snp_calls` | path | no | Germline calls containing the matched normal, such as a filtered SNV VCF from `pipeline-call-gSNP`. Used by DELLY. |
+| `input.delly_sv_calls` | path | no | Somatic DELLY SV calls for this tumour/normal pair, such as the final calls from `pipeline-call-sSV`. Used by DELLY. |
 
 ```yaml
 ---
@@ -104,6 +111,23 @@ input:
 
 Sample identifiers are read from the BAM headers; they are not specified separately in the YAML. BAM indexes must be available alongside the BAMs using a supported index filename.
 
+DELLY's optional files sit directly under `input`, alongside `BAM`. Each takes one absolute path as a string, not a list:
+
+```yaml
+---
+patient_id: "patient_id"
+input:
+  BAM:
+    normal:
+      - "/absolute/path/to/normal.bam"
+    tumor:
+      - "/absolute/path/to/tumor.bam"
+  germline_snp_calls: "/absolute/path/to/germline-SNP.vcf.gz"
+  delly_sv_calls: "/absolute/path/to/somatic-DELLY-SV.bcf"
+```
+
+Omit either key to run without that file. Give a sorted, BGZF-compressed `.vcf.gz` with a `.tbi` or `.csi` index beside it, or a `.bcf` with a `.csi` index beside it. The files must use the same reference build and contig names as the BAMs. The normal is selected from the germline calls by its BAM sample identifier. A sites-only population SNP file has no normal genotypes; give it as [`delly_common_snp_sites`](#delly-configuration) instead.
+
 ## Configuration
 
 The complete example is in [config/template.config](config/template.config), and validation rules are defined in [config/schema.yaml](config/schema.yaml).
@@ -114,7 +138,7 @@ The complete example is in [config/template.config](config/template.config), and
 |:----------|:-----|:---------|:------------|
 | `dataset_id` | string | yes | Dataset identifier used in standardized output filenames. |
 | `genome_build` | string | yes | Input genome build: `GRCh37` or `GRCh38`. Default: `GRCh38`. |
-| `algorithm` | list | yes | Callers to run. Accepted values are `Battenberg` and `cnv_facets`; values are case-sensitive. |
+| `algorithm` | list | yes | Callers to run. Accepted values are `Battenberg`, `cnv_facets`, and `Delly`; values are case-sensitive. |
 | `target_bed` | path | no | Target-region BED. Applied only to CNV_FACETS. |
 | `output_dir` | path | yes | Base output directory. |
 | `work_dir` | path | no | Nextflow work directory. Fast storage with sufficient capacity is recommended. |
@@ -128,7 +152,7 @@ The complete example is in [config/template.config](config/template.config), and
 
 | Parameter | Type | Required | Description |
 |:----------|:-----|:---------|:------------|
-| `genetic_sex` | string | yes | `XY` or `XX`; translated to Battenberg's `male` or `female` value, respectively. |
+| `genetic_sex` | string | yes | `XY` or `XX`; translated to `male` or `female`, respectively, for Battenberg and DELLY. |
 | `battenberg_reference` | path | yes | Battenberg reference-bundle directory mounted inside the Battenberg container. |
 | `min_rho` | number | yes | Minimum tumour purity. Default: `0.1`. |
 | `max_rho` | number | yes | Maximum tumour purity. Default: `1.0`. |
@@ -162,6 +186,66 @@ params {
 | `rnd_seed` | integer | yes | Random-number seed. Default: `0`. |
 | `no_cov_plot` | boolean | yes | Suppress the CNV_FACETS coverage plot. Default: `true`. |
 | `snp_count_orphans` | boolean | yes | Count anomalous read pairs. Default: `true`. |
+
+### DELLY configuration
+
+DELLY requires whole-genome data. `target_bed` and `exome` do not apply to it, and the pipeline warns when either is set alongside DELLY.
+
+| Parameter | Type | Required | Description |
+|:----------|:-----|:---------|:------------|
+| `reference_fasta` | path | yes | Uncompressed genome FASTA matching `genome_build`, with its `.fai` index beside it. |
+| `delly_cnv_exclude_map` | path | yes | [DELLY CNV exclusion map](https://gear-genomics.embl.de/data/delly/) for the genome build, such as `human.GRCh38.map.excl.tsv.gz`. The SV exclusion list used for SV calling cannot replace it. |
+| `delly_common_snp_sites` | path | no | Indexed BCF of common biallelic SNP sites, with its `.csi` index beside it, such as DELLY's `snv.hg38.bcf` for GRCh38. Used when no germline SNPs are usable. |
+| `delly_tumor_ploidy` | number | no | Copy number DELLY gives its reference coverage; greater than 0. Turns off automatic fitting. See [Purity and ploidy](#purity-and-ploidy). |
+| `delly_tumor_purity` | number | no | Fraction of tumour cells, from `0.1` to `1`. Replaces automatic purity fitting. |
+
+#### SNP sites
+
+DELLY uses one SNP file for both samples, chosen as follows:
+
+| `input.germline_snp_calls` | `delly_common_snp_sites` | SNP file passed to DELLY |
+|:---------------------------|:-------------------------|:-------------------------|
+| Given, with usable SNPs | Either | Heterozygous SNPs prepared from the normal |
+| Given, no usable SNPs | Given | Common SNP sites |
+| Given, no usable SNPs | Not given | None |
+| Not given | Given | Common SNP sites |
+| Not given | Not given | None |
+
+From the germline calls, the pipeline keeps PASS biallelic SNPs that are heterozygous in the matched normal and logs their number in the process log. When none remain, it warns on the Nextflow log and falls back as the table shows.
+
+#### Input combinations
+
+In this table, `sites.bcf` is the SNP file chosen above, `sv.bcf` is an indexed copy of `input.delly_sv_calls`, and `<fit>` stands for the [purity and ploidy arguments](#purity-and-ploidy).
+
+| Supplied files | Tumour discovery | Matched-normal genotyping |
+|:---------------|:-----------------|:--------------------------|
+| Neither | `<fit>` | `-v tumor.bcf` |
+| SNP sites | `<fit> -b sites.bcf` | `-v tumor.bcf -b sites.bcf` |
+| DELLY SVs | `<fit> -s sv.bcf` | `-v tumor.bcf` |
+| Both | `<fit> -b sites.bcf -s sv.bcf` | `-v tumor.bcf -b sites.bcf` |
+
+Both commands also receive the FASTA, the CNV exclusion map and the sex.
+
+#### Purity and ploidy
+
+Both settings apply to tumour discovery only. DELLY fits only when given `-y auto`.
+
+| `delly_tumor_ploidy` | `delly_tumor_purity` | `<fit>` with SNP sites | `<fit>` without SNP sites |
+|:---------------------|:---------------------|:-----------------------|:--------------------------|
+| Not set | Not set | `-y auto`: fit purity and ploidy | Empty: purity 1, ploidy 2 |
+| Not set | Set | `-y auto -p <purity>`: fit ploidy only | `-p <purity>`: ploidy 2 |
+| Set | Not set | `-y <ploidy>`: no fitting, purity 1 | `-y <ploidy>`: purity 1 |
+| Set | Set | `-y <ploidy> -p <purity>`: no fitting | `-y <ploidy> -p <purity>` |
+
+See [DELLY limitations](#delly-limitations) for choosing the values.
+
+#### DELLY limitations
+
+Without a SNP file or purity and ploidy settings, DELLY assumes tumour purity 1 and ploidy 2, even when you supply SVs. This can reduce sensitivity in impure tumours. When the germline SNP calls leave no usable SNPs, the pipeline warns and uses the common SNP sites if given. With SNPs, review the retained count and fit messages. Sparse coverage can yield unreliable estimates even when the task succeeds.
+
+Automatic fitting keeps the lowest ploidy that fits nearly as well as the best, so it can underestimate the ploidy of aneuploid tumours. The pipeline warns when the fitted ploidy is below 1.5, which calls most of the genome a single copy. Compare DELLY's copy numbers with another caller's in the same regions, and set `delly_tumor_ploidy` and `delly_tumor_purity` when they disagree. Another caller's purity carries over directly, but its ploidy does not. DELLY's ploidy is the copy number it gives its reference coverage, taken from windows near the median coverage, not the genome-average copy number. Set it to the other caller's copy number in the regions where the log R in DELLY's [tumour coverage file](#delly-outputs), is near 0. A set ploidy turns fitting off and leaves the purity at 1 unless the purity is also set.
+
+The published CNV exclusion maps exclude chrY and the mitochondrial genome entirely, so DELLY reports no CNVs on either, including for `XY` samples. Use the map and common SNP sites built for your reference.
 
 ### Plot configuration
 
@@ -235,6 +319,14 @@ Results are written below:
 │   └── intermediate/    # omitted when save_battenberg_intermediate_files = false
 │       ├── call_SubclonalCopyNumber_Battenberg/
 │       └── compress_intermediates_Battenberg/
+├── DELLY-<version>/
+│   ├── output/
+│   └── intermediate/    # only when save_intermediate_files = true
+│       ├── prepare_gSNP_BCFtools/
+│       ├── prepare_sSV_BCFtools/
+│       ├── call_sCNA_Delly/
+│       ├── genotype_sCNA_Delly/
+│       └── merge_sCNA_BCFtools/
 ├── validation/
 └── log-call-sCNA-<version>-<timestamp>/
 ```
@@ -294,6 +386,24 @@ See the [Battenberg output documentation](https://github.com/Wedge-lab/battenber
 
 Pipeline validation, process logs, parameters, Nextflow trace, timeline, and execution report are stored in the validation and timestamped log directories.
 
+### DELLY outputs
+
+Published names start with `DELLY-<version>_<dataset_id>_<tumour_id>_sCNA`, shown as `P` below. The prepared evidence uses `prepared-for-DELLY-CNV` in place of `sCNA`, shown as `E`.
+
+| Directory | Output | Description |
+|:----------|:-------|:------------|
+| `output/` | `P.bcf`, `P.bcf.csi` | Somatic CNVs that pass DELLY's somatic filter, with tumour and normal genotypes. |
+| `output/` | `P.vcf.gz`, `P.vcf.gz.tbi` | The same records as a compressed, indexed VCF. |
+| `output/` | `*.sha512` | SHA-512 checksum for each file above. |
+| `intermediate/prepare_gSNP_BCFtools/` | `E_sites.bcf`, `E_sites.bcf.csi` | Heterozygous SNPs prepared from the matched normal. |
+| `intermediate/prepare_sSV_BCFtools/` | `E_sv.bcf`, `E_sv.bcf.csi` | SV calls converted to an indexed BCF. |
+| `intermediate/call_sCNA_Delly/` | `P_tumor.bcf`, `P_tumor.bcf.csi` | Tumour CNVs before matched-normal filtering. |
+| `intermediate/call_sCNA_Delly/` | `P_tumor.cov.gz`, `P_tumor.seg.bed` | Tumour coverage per window, with log R and copy number, and the tumour segmentation. |
+| `intermediate/genotype_sCNA_Delly/` | `P_control.bcf`, `P_control.bcf.csi` | Tumour CNVs genotyped in the matched normal. |
+| `intermediate/merge_sCNA_BCFtools/` | `P_paired.bcf`, `P_paired.bcf.csi`, `P_samples.tsv` | Merged tumour and normal calls, and the sample sheet for DELLY's filter. |
+
+`output/` is always published, and an empty somatic call set is a valid result. `intermediate/` is published only with `save_intermediate_files = true`, and each prepared-evidence directory only when its input is given. The retained SNP count is in the `prepare_gSNP_BCFtools` process log, and SNP fallbacks and low fitted ploidies are reported on the Nextflow log.
+
 ## Profiles
 
 Select a container runtime with the Nextflow `-profile` option:
@@ -309,6 +419,8 @@ Select a container runtime with the Nextflow `-profile` option:
 3. [Battenberg](https://github.com/Wedge-lab/battenberg)
 4. [BoutrosLab Plotting General](https://github.com/TheBoutrosLab/package-BoutrosLab-plotting-general)
 5. [SigProfilerExtractor](https://github.com/SigProfilerSuite/SigProfilerExtractor)
+6. [DELLY](https://github.com/dellytools/delly)
+7. [BCFtools](https://samtools.github.io/bcftools/)
 
 ## Discussions
 
