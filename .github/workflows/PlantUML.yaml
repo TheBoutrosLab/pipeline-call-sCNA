@@ -10,6 +10,9 @@ on:
 jobs:
   plantuml:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: read
 
     steps:
       - name: Generate PUML diagrams
