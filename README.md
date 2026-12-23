@@ -249,7 +249,7 @@ Without SNPs, DELLY defaults to tumour purity 1 and ploidy 2, even when you supp
 
 With SNPs, review the retained count and fit messages. Sparse coverage can yield unreliable estimates even when the task succeeds.
 
-Automatic fitting keeps the lowest ploidy that fits nearly as well as the best, so it can underestimate the ploidy of aneuploid tumours. The pipeline warns when the fitted ploidy is below 1.5, which calls most of the genome a single copy. Compare DELLY's copy numbers with another caller's in the same regions, and set `delly_tumor_ploidy` and `delly_tumor_purity` when they disagree. Another caller's purity carries over directly, but its ploidy does not. DELLY's ploidy is the copy number it gives its reference coverage, taken from windows near the median coverage, not the genome-average copy number. Set it to the other caller's copy number in the regions where the log R in DELLY's [tumour coverage file](#delly-outputs), is near 0. A set ploidy turns fitting off and leaves the purity at 1 unless the purity is also set.
+Automatic fitting keeps the lowest ploidy that fits nearly as well as the best, so it can underestimate the ploidy of aneuploid tumours. The pipeline warns when the fitted ploidy is below 1.5, which calls most of the genome a single copy. Compare DELLY's copy numbers with another caller's in the same regions, and set `delly_tumor_ploidy` and `delly_tumor_purity` when they disagree. Another caller's purity carries over directly, but its ploidy does not. DELLY's ploidy is the copy number it gives its reference coverage, taken from windows near the median coverage, not the genome-average copy number. Set it to the other caller's copy number in the regions where the log R in DELLY's [tumour coverage file](#delly-outputs) is near 0. A set ploidy turns fitting off and leaves the purity at 1 unless the purity is also set.
 
 The published CNV exclusion maps exclude chrY and the mitochondrial genome entirely, so DELLY reports no CNVs on either, including for `XY` samples. Use the map and common SNP sites built for your reference.
 
@@ -327,6 +327,8 @@ Results are written below:
 │       └── compress_intermediates_Battenberg/
 ├── DELLY-<version>/
 │   ├── output/
+│   ├── QC/
+│   │   └── call_sCNA_Delly/
 │   └── intermediate/    # only when save_intermediate_files = true
 │       ├── prepare_gSNP_BCFtools/
 │       ├── prepare_sSV_BCFtools/
@@ -401,14 +403,14 @@ Published names start with `DELLY-<version>_<dataset_id>_<tumour_id>_sCNA`, show
 | `output/` | `P.bcf`, `P.bcf.csi` | Somatic CNVs that pass DELLY's somatic filter, with tumour and normal genotypes. |
 | `output/` | `P.vcf.gz`, `P.vcf.gz.tbi` | The same records as a compressed, indexed VCF. |
 | `output/` | `*.sha512` | SHA-512 checksum for each file above. |
+| `QC/call_sCNA_Delly/` | `P_tumor.cov.gz`, `P_tumor.seg.bed` | Tumour coverage per window, with log R and copy number, and the tumour segmentation, across the whole genome before matched-normal filtering. |
 | `intermediate/prepare_gSNP_BCFtools/` | `E_sites.bcf`, `E_sites.bcf.csi` | Heterozygous SNPs prepared from the matched normal. |
 | `intermediate/prepare_sSV_BCFtools/` | `E_sv.bcf`, `E_sv.bcf.csi` | SV calls converted to an indexed BCF. |
 | `intermediate/call_sCNA_Delly/` | `P_tumor.bcf`, `P_tumor.bcf.csi` | Tumour CNVs before matched-normal filtering. |
-| `intermediate/call_sCNA_Delly/` | `P_tumor.cov.gz`, `P_tumor.seg.bed` | Tumour coverage per window, with log R and copy number, and the tumour segmentation. |
 | `intermediate/genotype_sCNA_Delly/` | `P_control.bcf`, `P_control.bcf.csi` | Tumour CNVs genotyped in the matched normal. |
 | `intermediate/merge_sCNA_BCFtools/` | `P_paired.bcf`, `P_paired.bcf.csi`, `P_samples.tsv` | Merged tumour and normal calls, and the sample sheet for DELLY's filter. |
 
-`output/` is always published, and an empty somatic call set is a valid result. `intermediate/` is published only with `save_intermediate_files = true`, and each prepared-evidence directory only when its input is given. The retained SNP count is in the `prepare_gSNP_BCFtools` process log, and SNP fallbacks and low fitted ploidies are reported on the Nextflow log.
+`output/` and `QC/` are always published, and an empty somatic call set is a valid result. `intermediate/` is published only with `save_intermediate_files = true`, and each prepared-evidence directory only when its input is given. The retained SNP count is in the `prepare_gSNP_BCFtools` process log, and SNP fallbacks and low fitted ploidies are reported on the Nextflow log.
 
 ## Profiles
 

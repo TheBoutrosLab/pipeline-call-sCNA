@@ -25,9 +25,15 @@ process call_sCNA_Delly {
 
     tag "${tumor_id}-${normal_id}"
 
+    publishDir "${META.workflow_output_dir}/QC/${task.process.split(':')[-1]}",
+        pattern: "tumor.{cov.gz,seg.bed}",
+        mode: "copy",
+        saveAs: { "${output_filename}_${file(it).getName()}" },
+        failOnError: false
+
     publishDir "${META.workflow_output_dir}/intermediate/${task.process.split(':')[-1]}",
         enabled: params.save_intermediate_files,
-        pattern: "tumor.*",
+        pattern: "tumor.bcf*",
         mode: "copy",
         saveAs: { "${output_filename}_${file(it).getName()}" },
         failOnError: false
