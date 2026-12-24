@@ -8,6 +8,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added
+
+- Add DELLY somatic CNV calling with optional SNP and DELLY SV inputs and tumour purity and ploidy settings
+
 ### Changed
 
 - Update release action to use GitHub App

@@ -5,7 +5,8 @@ start
 
 :==Input
 ---
-Input Matched Tumor/Normal BAMs;
+Input Matched Tumor/Normal BAMs,
+optional germline SNPs and Delly SVs;
 :==Input Validation
 ---
 Validate the input BAMs and corresponding index files;
@@ -26,6 +27,22 @@ partition "Battenberg workflow" {
     Produce publication quality
     plots for B-Allele Frequency
     and LogR;
+    }
+split again
+partition "DELLY workflow" {
+    :==Prepare evidence
+    ---
+    Prepare the optional germline SNPs
+    and DELLY SVs with BCFtools;
+    :==DELLY
+    ---
+    Discover CNVs in the tumor and
+    genotype them in the normal;
+    :==Somatic filter
+    ---
+    Merge the pair with BCFtools,
+    keep somatic CNVs with DELLY
+    and convert them to VCF;
     }
 end split
 stop

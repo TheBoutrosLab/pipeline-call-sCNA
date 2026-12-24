@@ -1,0 +1,10 @@
+---
+patient_id: "patient_id"
+input:
+  BAM:
+    normal:
+      - "/absolute/path/to/BAM"
+    tumor:
+      - "/absolute/path/to/BAM"
+  germline_snp_calls: "/absolute/path/to/germline-SNP.vcf.gz"
+  delly_sv_calls: "/absolute/path/to/somatic-DELLY-SV.bcf"

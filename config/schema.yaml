@@ -37,6 +37,27 @@ algorithm:
   choices:
     - Battenberg
     - cnv_facets
+    - Delly
+reference_fasta:
+  type: 'RegularFile'
+  required: true
+  help: 'Absolute path to the uncompressed reference genome FASTA used by DELLY'
+delly_cnv_exclude_map:
+  type: 'RegularFile'
+  required: true
+  help: 'Absolute path to the DELLY CNV exclusion map for the reference build'
+delly_common_snp_sites:
+  type: 'RegularFile'
+  required: false
+  help: 'Absolute path to a BCF of common SNP sites, with its CSI index beside it, for DELLY purity and ploidy fitting when input.germline_snp_calls is omitted or leaves no usable sites'
+delly_tumor_ploidy:
+  type: 'Ploidy'
+  required: false
+  help: 'Copy number DELLY gives its reference coverage, taken from tumor windows near the median coverage, greater than 0. Not the average ploidy that callers such as Battenberg report. Turns off automatic fitting and, unless delly_tumor_purity is set, leaves the purity at 1'
+delly_tumor_purity:
+  type: 'Purity'
+  required: false
+  help: 'Tumor purity for DELLY, the fraction of tumor cells, from 0.1 to 1. Replaces automatic purity fitting'
 position_scale:
   type: 'String'
   required: true
@@ -331,3 +352,11 @@ input:
           type: 'BAMEntryList'
           required: false
           help: 'Input tumor BAMs'
+    germline_snp_calls:
+      type: 'RegularFile'
+      required: false
+      help: 'Absolute path to indexed germline calls containing the matched normal'
+    delly_sv_calls:
+      type: 'RegularFile'
+      required: false
+      help: 'Absolute path to indexed somatic DELLY SV calls for this pair'

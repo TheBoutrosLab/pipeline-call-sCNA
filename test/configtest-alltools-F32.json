@@ -59,7 +59,7 @@
     },
     "manifest": {
       "author": "Yash Patel",
-      "description": "A pipeline to call somatic CNAs utilizing Battenberg and CNV_FACETS",
+      "description": "A pipeline to call somatic CNAs utilizing Battenberg, CNV_FACETS and DELLY",
       "name": "call-sCNA",
       "version": "VER.SI.ON"
     },
@@ -82,9 +82,29 @@
           "cpus": "12",
           "memory": "55 GB"
         },
+        "call_sCNA_Delly": {
+          "cpus": "1",
+          "memory": "15 GB"
+        },
+        "convert_sCNA_BCFtools": {
+          "cpus": "1",
+          "memory": "1 GB"
+        },
         "extract_CNASignatures_SigProfilerExtractor": {
           "cpus": "1",
           "memory": "12 GB"
+        },
+        "filter_sCNA_Delly": {
+          "cpus": "1",
+          "memory": "1 GB"
+        },
+        "genotype_sCNA_Delly": {
+          "cpus": "1",
+          "memory": "15 GB"
+        },
+        "merge_sCNA_BCFtools": {
+          "cpus": "1",
+          "memory": "1 GB"
         },
         "plot_BAFLogR_BPG": {
           "cpus": "1",
@@ -94,7 +114,15 @@
           "cpus": "1",
           "memory": "12 GB"
         },
-        "run_validate_PipeVal|generate_sha512_cnv_facets|generate_sha512_Battenberg|compress_intermediates_Battenberg": {
+        "prepare_gSNP_BCFtools": {
+          "cpus": "1",
+          "memory": "1 GB"
+        },
+        "prepare_sSV_BCFtools": {
+          "cpus": "1",
+          "memory": "1 GB"
+        },
+        "run_validate_PipeVal|generate_sha512_cnv_facets|generate_sha512_Battenberg|generate_sha512_Delly|compress_intermediates_Battenberg": {
           "cpus": "1",
           "memory": "1 GB"
         },
@@ -106,6 +134,7 @@
       "batch_size": "1",
       "battenberg_reference": "/hot/resource/tool-specific-input/Battenberg/download_202204/GRCh38/battenberg_ref_hg38_chr/",
       "battenberg_version": "2.2.9-bl-parametrize-max-rho",
+      "bcftools_version": "1.25",
       "blcds_registered_dataset": false,
       "bpg_plot_resolution": "200",
       "bpg_version": "7.1.0",
@@ -122,6 +151,8 @@
       ],
       "dataset_id": "Illumina",
       "dbSNP_file": "/hot/resource/tool-specific-input/RecSNV/GRCh38/dbsnp_b150_grch38.vcf.gz",
+      "delly_cnv_exclude_map": "/home/runner/work/pipeline-call-sCNA/pipeline-call-sCNA/test/fixtures/cnv.map.excl.tsv",
+      "delly_version": "2.8.5",
       "depth": [
         "25",
         "2500"
@@ -129,8 +160,10 @@
       "docker_container_registry_theboutroslab": "ghcr.io/theboutroslab",
       "docker_container_registry_uclahscds": "ghcr.io/uclahs-cds",
       "docker_image_battenberg": "ghcr.io/uclahs-cds/battenberg:2.2.9-bl-parametrize-max-rho",
+      "docker_image_bcftools": "ghcr.io/theboutroslab/bcftools:1.25",
       "docker_image_bpg": "ghcr.io/uclahs-cds/boutroslabplottinggeneral:7.1.0",
       "docker_image_cnv_facets": "ghcr.io/uclahs-cds/cnv_facets:0.16.0",
+      "docker_image_delly": "ghcr.io/theboutroslab/delly:2.8.5",
       "docker_image_sigprofilerextractor": "ghcr.io/theboutroslab/sigprofilerextractor:1.2.1",
       "docker_image_validate": "ghcr.io/uclahs-cds/pipeval:4.0.0-rc.2",
       "exome": false,
@@ -192,12 +225,43 @@
       "position_scale": "genome-position",
       "precision": "single",
       "reference_dict": "/hot/resource/reference-genome/GRCh38-BI-20160721/Homo_sapiens_assembly38.dict",
+      "reference_fasta": "/home/runner/work/pipeline-call-sCNA/pipeline-call-sCNA/test/fixtures/reference.fasta",
       "resample": true,
       "retry_information": {
+        "call_sCNA_Delly": {
+          "memory": {
+            "operand": "2",
+            "strategy": "exponential"
+          }
+        },
+        "convert_sCNA_BCFtools": {
+          "memory": {
+            "operand": "2",
+            "strategy": "exponential"
+          }
+        },
         "extract_CNASignatures_SigProfilerExtractor": {
           "memory": {
             "operand": "6 GB",
             "strategy": "add"
+          }
+        },
+        "filter_sCNA_Delly": {
+          "memory": {
+            "operand": "2",
+            "strategy": "exponential"
+          }
+        },
+        "genotype_sCNA_Delly": {
+          "memory": {
+            "operand": "2",
+            "strategy": "exponential"
+          }
+        },
+        "merge_sCNA_BCFtools": {
+          "memory": {
+            "operand": "2",
+            "strategy": "exponential"
           }
         },
         "plot_BAFLogR_BPG": {
@@ -210,6 +274,18 @@
           "memory": {
             "operand": "6 GB",
             "strategy": "add"
+          }
+        },
+        "prepare_gSNP_BCFtools": {
+          "memory": {
+            "operand": "2",
+            "strategy": "exponential"
+          }
+        },
+        "prepare_sSV_BCFtools": {
+          "memory": {
+            "operand": "2",
+            "strategy": "exponential"
           }
         },
         "suggest_refit_Battenberg": {
@@ -346,6 +422,24 @@
         "cpus": "12",
         "memory": "55 GB"
       },
+      "withName:call_sCNA_Delly": {
+        "cpus": "1",
+        "memory": {
+          "1": "15 GB",
+          "2": "30 GB",
+          "3": "60 GB",
+          "closure": "retry_updater(15 GB, exponential, 2, $task.attempt, memory)"
+        }
+      },
+      "withName:convert_sCNA_BCFtools": {
+        "cpus": "1",
+        "memory": {
+          "1": "1 GB",
+          "2": "2 GB",
+          "3": "4 GB",
+          "closure": "retry_updater(1 GB, exponential, 2, $task.attempt, memory)"
+        }
+      },
       "withName:extract_CNASignatures_SigProfilerExtractor": {
         "cpus": "1",
         "memory": {
@@ -353,6 +447,33 @@
           "2": "18 GB",
           "3": "24 GB",
           "closure": "retry_updater(12 GB, add, 6 GB, $task.attempt, memory)"
+        }
+      },
+      "withName:filter_sCNA_Delly": {
+        "cpus": "1",
+        "memory": {
+          "1": "1 GB",
+          "2": "2 GB",
+          "3": "4 GB",
+          "closure": "retry_updater(1 GB, exponential, 2, $task.attempt, memory)"
+        }
+      },
+      "withName:genotype_sCNA_Delly": {
+        "cpus": "1",
+        "memory": {
+          "1": "15 GB",
+          "2": "30 GB",
+          "3": "60 GB",
+          "closure": "retry_updater(15 GB, exponential, 2, $task.attempt, memory)"
+        }
+      },
+      "withName:merge_sCNA_BCFtools": {
+        "cpus": "1",
+        "memory": {
+          "1": "1 GB",
+          "2": "2 GB",
+          "3": "4 GB",
+          "closure": "retry_updater(1 GB, exponential, 2, $task.attempt, memory)"
         }
       },
       "withName:plot_BAFLogR_BPG": {
@@ -373,7 +494,25 @@
           "closure": "retry_updater(12 GB, add, 6 GB, $task.attempt, memory)"
         }
       },
-      "withName:run_validate_PipeVal|generate_sha512_cnv_facets|generate_sha512_Battenberg|compress_intermediates_Battenberg": {
+      "withName:prepare_gSNP_BCFtools": {
+        "cpus": "1",
+        "memory": {
+          "1": "1 GB",
+          "2": "2 GB",
+          "3": "4 GB",
+          "closure": "retry_updater(1 GB, exponential, 2, $task.attempt, memory)"
+        }
+      },
+      "withName:prepare_sSV_BCFtools": {
+        "cpus": "1",
+        "memory": {
+          "1": "1 GB",
+          "2": "2 GB",
+          "3": "4 GB",
+          "closure": "retry_updater(1 GB, exponential, 2, $task.attempt, memory)"
+        }
+      },
+      "withName:run_validate_PipeVal|generate_sha512_cnv_facets|generate_sha512_Battenberg|generate_sha512_Delly|compress_intermediates_Battenberg": {
         "cpus": "1",
         "memory": "1 GB"
       },

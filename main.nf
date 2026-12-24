@@ -4,6 +4,7 @@ include { run_validate_PipeVal } from './external/pipeline-Nextflow-module/modul
 include { indexFile } from './external/pipeline-Nextflow-module/modules/common/indexFile/main.nf'
 include { workflow_cnv_facets } from './module/workflow-cnv_facets.nf'
 include { workflow_battenberg } from './module/workflow-battenberg.nf'
+include { workflow_delly } from './module/workflow-delly.nf'
 
 log.info """\
 =====================================
@@ -26,6 +27,10 @@ Current Configuration:
         battenberg_reference: "${params.battenberg_reference}"
         dbSNP_file: "${params.dbSNP_file}"
         reference_dict: "${params.reference_dict}"
+        reference_fasta: "${params.reference_fasta}"
+        delly_cnv_exclude_map: "${params.delly_cnv_exclude_map}"
+        delly_tumor_ploidy: ${params.containsKey('delly_tumor_ploidy') ? params.delly_tumor_ploidy : 'not set'}
+        delly_tumor_purity: ${params.containsKey('delly_tumor_purity') ? params.delly_tumor_purity : 'not set'}
         position_scale: "${params.position_scale}"
 
     - output:
@@ -43,6 +48,8 @@ Current Configuration:
         tool BoutrosLabPlottingGeneral: ${params.docker_image_bpg}
         tool PipeVal: ${params.docker_image_validate}
         tool SigProfilerExtractor: ${params.docker_image_sigprofilerextractor}
+        tool DELLY: ${params.docker_image_delly}
+        tool BCFtools: ${params.docker_image_bcftools}
 
     All parameters:
         ${params}
@@ -51,6 +58,15 @@ Current Configuration:
 Starting workflow...
 ------------------------------------
 """
+
+if ('Delly' in params.algorithm) {
+    if (params.use_target_bed) {
+        log.warn "`target_bed` only restricts CNV_FACETS. DELLY needs whole-genome data and will process the whole genome."
+    }
+    if (params.exome) {
+        log.warn "`exome` only controls signature normalization. DELLY needs whole-genome data and will process the whole genome."
+    }
+}
 
 workflow {
     /**
@@ -108,6 +124,12 @@ workflow {
         ]
     }
 
+    delly_meta = base_meta.map{ base_m ->
+        base_m + [
+            'workflow_output_dir': "${base_m.output_dir}/DELLY-${params.delly_version}"
+        ]
+    }
+
     /**
     *   Input validation
     */
@@ -138,6 +160,16 @@ workflow {
     if ('Battenberg' in params.algorithm) {
         workflow_battenberg(
             battenberg_meta,
+            input_ch_paired_bams
+        )
+    }
+
+    /**
+    *   Call somatic copy-number variants with DELLY
+    */
+    if ('Delly' in params.algorithm) {
+        workflow_delly(
+            delly_meta,
             input_ch_paired_bams
         )
     }
